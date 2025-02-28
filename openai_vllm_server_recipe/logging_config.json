@@ -1,0 +1,22 @@
+{
+  "handlers": {
+    "console": {
+      "class" : "logging.StreamHandler",
+      "level": "INFO",
+      "stream": "ext://sys.stdout"
+    },
+    "file": {
+      "class" : "logging.FileHandler",
+      "level": "INFO",
+      "filename": "/server_log/server.log"
+    }
+  },
+  "loggers": {
+    "vllm": {
+      "handlers": [ "console", "file" ],
+      "level": "INFO",
+      "propagate": false
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,40 @@
+{
+    "tags": [
+        "git_repo",
+        "collection"
+    ],
+    "_parent_entries": [
+        [
+            "^",
+            "byname",
+            "git"
+        ],
+        [
+            "^",
+            "byname",
+            "core_collection"
+        ]
+    ],
+    "__query": "git_repo,collection,repo_name=axs2vllm-dev",
+    "contained_entries": {
+        "nim_openai_server_recipe": "nim_openai_server_recipe",
+        "llama2_using_openai_loadgen": "llama2_using_openai_loadgen",
+        "llama3_1_using_openai_loadgen": "llama3_1_using_openai_loadgen",
+        "openai_vllm_server_recipe": "openai_vllm_server_recipe",
+        "openai_sglang_server_recipe": "openai_sglang_server_recipe",
+        "openai_nim_server_recipe": "openai_nim_server_recipe",
+        "openai_nginx_server_recipe": "openai_nginx_server_recipe",
+        "xd670_h200_x8_vllm_064": "xd670_h200_x8_vllm_064",
+        "xd670_h200_x8_vllm_064_flashinfer": "xd670_h200_x8_vllm_064_flashinfer",
+        "xd670_h200_x8_vllm_073": "xd670_h200_x8_vllm_073",
+        "xd670_h200_x8_nim": "xd670_h200_x8_nim",
+        "xd670_h200_x8_sglang": "xd670_h200_x8_sglang",
+        "xe9680_mi300x_x8_sglang": "xe9680_mi300x_x8_sglang",
+        "xe9680_mi300x_x8_vllm_064": "xe9680_mi300x_x8_vllm_064",
+        "xe9680_mi300x_x8_vllm_073": "xe9680_mi300x_x8_vllm_073",
+        "xd670_h200_x8": "xd670_h200_x8"
+    },
+    "repo_name": "axs2vllm-dev",
+    "checkout": null,
+    "__completed": "2025.02.28_21h45m40s"
+}

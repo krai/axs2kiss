@@ -1,0 +1,56 @@
+{
+    "_parent_entries": [
+        [ "^", "byname", "llama2_using_openai_loadgen" ]
+    ],
+    "_producer_rules": [
+        [ [ "loadgen_output", "task=llama3_1", "framework=openai" ], [[ "get", "pipeline" ]] ]
+    ],
+
+    "framework": "openai",
+
+    "openai_max_connections": 256,
+    "openai_client_timeout": 3600.0,
+
+    "tp": 8,
+    "pp": 1,
+    "dp": 1,
+
+    "num_openai_workers": 1,
+    "num_loadgen_workers": 1,
+
+    "loadgen_dataset_size": 8313,
+    "loadgen_buffer_size": 8313,
+
+    "quantization":             "None",
+
+    "gpu_memory_utilization":   0.95,
+    "max_num_batched_tokens":   131072,
+    "max_num_seqs":             256,
+    "max_seq_len_to_capture":   32768,
+    "block_size":               16,
+    "max_model_len":            131072,
+
+    "max_tokens": 2000,
+    "min_tokens": 2,
+    "temperature": 1.0,
+
+    "model_variant": "405b",
+    "model_precision": "99.9",
+    "mlperf_model_name": "llama3.1-405b",
+    "mlperf_conf_model_name": "llama3_1-405b",
+
+    "dataset_name": "llrg",
+    "dataset_path": [ "^^", "execute", [[
+        [ "get", "dataset_entry" ],
+        [ "get_path" ],
+        [ "__add__", "/mlperf_llama3.1_405b_dataset_8313_processed_fp16_eval.pkl" ]
+    ]] ],
+
+    "output_entry_parents": [ "AS^IS", "AS^IS", [ "^", "byname", "base_llama3_1_loadgen_experiment" ] ],
+
+    "script_entry": [ "^", "byname", "llama2_using_openai_loadgen" ],
+    "rel_script_path": [ "^^", "execute", [[
+        [ "get", "script_entry" ],
+        [ "get_path", "llama2_openorca_openai_loadgen.py" ]
+    ]] ]
+}

@@ -1,0 +1,120 @@
+{
+    "_parent_entries": [ [ "^", "byname", "entry_creator" ] ],
+    "_producer_rules": [
+        [ [ "openai_server", "load_balancer=nginx" ], [[ "get", "pipeline" ]] ]
+    ],
+
+    "inference_server": "vllm",
+    "backend": "cuda",
+    "load_balancer": "nginx",
+    "iteration": 0,
+
+    "pipeline": [ "^^", "execute", [[
+        [ "touch", "node_list"],
+        [ ],
+        [ "touch", "server_container_id" ],
+        [ ],
+        [ "get", "stored_newborn_entry" ]
+    ]] ],
+
+    "nginx_host": "localhost",
+    "nginx_port": 80,
+
+    "nginx_lb_method": "least_conn",
+    "server_keepalive_connections": 1,
+
+    "tp": 1,
+    "pp": 1,
+    "dp": 1,
+
+    "quantization": "None",
+    "gpu_memory_utilization": 0.99,
+    "max_num_batched_tokens": 65536,
+    "max_num_seqs": 2048,
+    "max_seq_len_to_capture": 2048,
+    "block_size": 16,
+    "max_model_len": 2048,
+
+    "num_gpus": 1,
+    "model_path": "",
+    "node_hosts": [ "localhost" ],
+    "node_hosts_block": [ "^^", "get_node_hosts_block" ],
+
+    "node_list_query": [ "^^", "substitute", "openai_server,inference_server=#{inference_server}#,load_balancer=default,backend=#{backend}#,model_path=#{model_path}#,tp=#{tp}#,pp=#{pp}#,dp=#{dp}#,quantization=#{quantization}#,gpu_memory_utilization=#{gpu_memory_utilization}#,max_num_batched_tokens=#{max_num_batched_tokens}#,max_num_seqs=#{max_num_seqs}#,max_seq_len_to_capture=#{max_seq_len_to_capture}#,max_model_len=#{max_model_len}#,block_size=#{block_size}#,num_gpus=#{num_gpus}#,nginx_lb_method=#{nginx_lb_method}#,iteration=#{iteration}#,server_docker_image=#{server_docker_image}#,server_docker_image_tag=#{server_docker_image_tag}#,#{node_hosts_block}#,running_server+" ],
+    "node_list_entry": [ "^", "byquery", [[ "^^", "get", "node_list_query" ]], {}, ["node_list_query"] ],
+    "node_list": [ "^^", "execute", [[
+        [ "get", "node_list_entry" ],
+        [ "get", "node_list" ]
+    ]] ],
+    "node_list_entry_name": [ "^^", "execute", [[
+        [ "get", "node_list_entry" ],
+        [ "get_name" ]
+    ]] ],
+
+    "server_docker_image": [ "^^", "case", [ [ "^^", "get", "backend" ],
+        "cuda", "vllm/vllm-openai",
+        "rocm", "rocm/vllm-dev"
+    ]],
+    
+    "server_docker_image_tag": [ "^^", "case", [ [ "^^", "get", "backend" ],
+        "cuda", "v0.7.3",
+        "rocm", "nightly_main_20250219"
+    ]],
+
+    "running_server": true,
+
+    "upstream_nginx_config_filename": "upstream.conf",
+    "upstream_nginx_conf_path": [ "^^", "get_upstream_nginx_conf_path" ],
+
+    "main_nginx_conf_name": "nginx.conf",
+    "main_nginx_conf_path": [ "^^", "get_path", [ "^^", "get", "main_nginx_conf_name" ] ],
+
+    "hash": [ "^^", "get_hash" ],
+    "host_entries_mapping": [ "^^", "substitute", "-v #{main_nginx_conf_path}#:/etc/nginx/#{main_nginx_conf_name}# -v /dev/null:/etc/nginx/conf.d/default.conf -v #{upstream_nginx_conf_path}#:/etc/nginx/conf.d/#{upstream_nginx_config_filename}#" ],
+    "nginx_docker_image": "nginx",
+    "nginx_docker_image_tag": "latest",
+    "nginx_container_name": [ "^^", "substitute", "nginx_for_loadgen_#{hash}#" ],
+    "docker_tool": [ "^", "byquery", "shell_tool,can_docker" ],
+    "server_container_id": [ "^^", "execute", [[
+        [ "get", "docker_tool" ],
+        [ "run", [], {
+            "docker_image": [ "^^", "get", "nginx_docker_image" ],
+            "docker_image_tag": [ "^^", "get", "nginx_docker_image_tag" ],
+            "cmd_key": "run",
+            "capture_output": true,
+            "docker_options": [ "^^", "substitute", "-it -d --rm --name #{nginx_container_name}# --network host #{host_entries_mapping}#" ],
+            "run_in_docker": ""
+        } ]
+    ]] ],
+
+    "newborn_name_template": "openai_server_nginx_#{hash}#",
+    "newborn_entry_param_names": [
+        "inference_server",
+        "backend",
+        "load_balancer",
+        "nginx_lb_method",
+        "max_keepalive_connections",
+        "iteration",
+        "model_path",
+
+        "quantization",
+        "gpu_memory_utilization",
+        "max_num_batched_tokens",
+        "max_num_seqs",
+        "block_size",
+        "max_model_len",
+
+        "tp",
+        "pp",
+        "dp",
+
+        "node_list",
+        "node_list_entry_name",
+        "running_server"
+    ],
+    "newborn_entry_param_mapping": {
+        "openai_host": "#{nginx_host}#",
+        "openai_port": "#{nginx_port}#",
+        "server_container_name": "#{nginx_container_name}#"
+    }
+}

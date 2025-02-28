@@ -1,0 +1,126 @@
+{
+    "_parent_entries": [ [ "^", "byname", "entry_creator" ] ],
+    "_producer_rules": [
+        [ [ "openai_server", "inference_server=vllm", "load_balancer=default" ], [[ "get", "pipeline" ]] ]
+    ],
+
+    "inference_server": "vllm",
+    "backend": "cuda",
+    "load_balancer": "default",
+    "iteartion": 0,
+
+    "pipeline": [ "^^", "execute", [[
+        [ "touch", "node_list" ],
+        [ ],
+        [ "get", "stored_newborn_entry" ]
+    ]] ],
+
+    "tp": 1,
+    "pp": 1,
+    "dp": 1,
+
+    "swap_space": 0,
+    "kv_cache_dtype": [ "^^", "get_kv_cache_dtype" ],
+    "dtype": [ "^^", "get_dtype" ],
+    "load_format": [ "^^", "get_load_format" ],
+
+    "quantization": "None",
+    "gpu_memory_utilization": 0.95,
+    "max_num_batched_tokens": 65536,
+    "max_num_seqs": 2048,
+    "max_seq_len_to_capture": 2048,
+    "block_size": 16,
+    "max_model_len": 2048,
+
+    "disable_custom_all_reduce": true,
+    "enforce_eager": false,
+    "enable_chunked_prefill": false,
+    "enable_prefix_caching": false,
+
+    "disable_custom_all_reduce_flag": [ "^^", "case", [ [ "^^", "get", "disable_custom_all_reduce" ],
+        false, "",
+        true, "--disable-custom-all-reduce"
+    ]],
+    "enforce_eager_flag": [ "^^", "case", [ [ "^^", "get", "enforce_eager" ],
+        false, "",
+        true, "--enforce-eager"
+    ]],
+    "enable_chunked_prefill_flag": [ "^^", "case", [ [ "^^", "get", "enable_chunked_prefill" ],
+        false, "",
+        true, "--enable-chunked-prefill"
+    ]],
+    "enable_prefix_caching_flag": [ "^^", "case", [ [ "^^", "get", "enable_prefix_caching" ],
+        false, "",
+        true, "--enable-prefix-caching"
+    ]],
+    "vllm_flags": [ "^^", "substitute", "#{disable_custom_all_reduce_flag}# #{enforce_eager_flag}# #{enable_chunked_prefill_flag}# #{enable_prefix_caching_flag}#" ],
+
+    "num_gpus": 1,
+
+    "default_port": 8000,
+    "node_hosts": [ "localhost" ],
+    "node_list": [ "^^", "get_node_list" ],
+    "openai_host": "",
+    "openai_port": "",
+
+    "model_path": "",
+
+    "tunableop": false,
+
+    "running_server": true,
+
+    "logging_config_path": [ "^^", "get_path" ],
+    "chat_template_path": [ "^^", "get_path" ],
+    
+    "server_docker_image": [ "^^", "case", [ [ "^^", "get", "backend" ],
+        "cuda", "vllm/vllm-openai",
+        "rocm", "rocm/vllm-dev"
+    ]],
+    
+    "server_docker_image_tag": [ "^^", "case", [ [ "^^", "get", "backend" ],
+        "cuda", "v0.7.3",
+        "rocm", "nightly_main_20250219"
+    ]],
+
+    "docker_args_shared": [ "^^", "substitute", 
+        "--network host --group-add video --shm-size 16G --security-opt seccomp=unconfined --security-opt apparmor=unconfined --cap-add=SYS_PTRACE --env VLLM_LOGGING_CONFIG_PATH=/logging_config_path/logging_config.json"
+    ],
+
+    "docker_command": [ "^^", "case", [ [ "^^", "get", "backend" ],
+        "cuda", "",
+        "rocm", "python3 -m vllm.entrypoints.openai.api_server"
+    ]],    
+
+    "hash": [ "^^", "get_hash" ],
+    "server_container_name": "",
+
+    "requests_query":  [ "python_package", "package_name=requests",  ["desired_python_version", ["^", "kernel_python_major_dot_minor"]] ],
+
+    "_BEFORE_CODE_LOADING": [ "^^", "execute", [[
+        ["get_kernel"],
+        ["byquery", [[ "^^", "get", "requests_query" ]] ],
+        ["use"]
+    ]] ],
+
+    "newborn_name_template": "openai_server_vllm_#{hash}#",
+    "newborn_entry_param_names": [
+        "inference_server",
+        "backend",
+        "load_balancer",
+        "iteration",
+
+        "model_path",
+        "server_container_name",
+        "openai_host",
+        "openai_port",
+
+        "tp",
+        "pp",
+        "dp",
+
+        "server_docker_image",
+        "server_docker_image_tag",
+
+        "running_server"
+    ]
+}
