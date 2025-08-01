@@ -1,0 +1,7 @@
+{
+    "contained_entries": {
+        "base_loadgen_client_recipe": "base_loadgen_client_recipe",
+        "llama2_using_openai_loadgen": "llama2_using_openai_loadgen",
+        "llama3_1_using_openai_loadgen": "llama3_1_using_openai_loadgen"
+    }
+}

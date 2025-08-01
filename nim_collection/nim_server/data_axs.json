@@ -1,0 +1,23 @@
+{
+    "_parent_entries": [ [ "^", "byname", "base_inference_server_recipe" ] ],
+    "_producer_rules": [
+        [ [ "openai_server", "inference_server=nim", "load_balancer=default" ], [[ "get", "pipeline" ]] ]
+    ],
+
+    "inference_server": "nim",
+
+    "server_docker_image": "nvcr.io/nim/meta/llama-3.1-70b-instruct",
+    "server_docker_image_tag": "latest",
+
+    "nim_model_profile": "tensorrt_llm-h200-fp8-tp1-pp1-throughput",
+    "nim_served_model_name": [ "^^", "get", "model_path"],
+    "docker_args_inference_server_specific": [ "^^", "substitute",
+        "--runtime=nvidia --env NGC_API_KEY --env NIM_MODEL_PROFILE=\"#{nim_model_profile}#\" --env NIM_SERVED_MODEL_NAME=\"#{nim_served_model_name}#\" -u root"
+    ],
+
+    "port_in_docker_args": true,
+    "run_in_docker": "/opt/nim/start-server.sh",
+    "host_entries_mapping": [ "^^", "substitute",
+        "-v #{model_path}#:#{model_path}# -v ~/.cache/nim/:/opt/nim/.cache"
+    ]
+}

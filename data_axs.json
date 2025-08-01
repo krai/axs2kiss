@@ -1,0 +1,36 @@
+{
+    "tags": [
+        "git_repo",
+        "collection"
+    ],
+    "_parent_entries": [
+        [
+            "^",
+            "byname",
+            "git"
+        ],
+        [
+            "^",
+            "byname",
+            "core_collection"
+        ]
+    ],
+    "__query": "git_repo,collection,repo_name=axs2kiss-dev",
+    "newborn_parent_names": [
+        "git",
+        "core_collection"
+    ],
+    "contained_entries": {
+        "loadgen_client": "loadgen_client",
+        "load_balancer_collection": "load_balancer_collection",
+        "base_inference_server_recipe": "base_inference_server_recipe",
+        "sglang_collection": "sglang_collection",
+        "nim_collection": "nim_collection",
+        "vllm_collection": "vllm_collection",
+        "trtllm_collection": "trtllm_collection",
+        "sut_collection": "sut_collection"
+    },
+    "repo_name": "axs2kiss-dev",
+    "checkout": null,
+    "__completed": "2025.08.01_15h38m56s"
+}

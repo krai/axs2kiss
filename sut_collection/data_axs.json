@@ -1,0 +1,19 @@
+{
+    "contained_entries": {
+        "xd670_h200_x8_vllm_064": "xd670_h200_x8_vllm_064",
+        "xd670_h200_x8_vllm_064_flashinfer": "xd670_h200_x8_vllm_064_flashinfer",
+        "xd670_h200_x8_vllm_073": "xd670_h200_x8_vllm_073",
+        "xd670_h200_x8_vllm_092": "xd670_h200_x8_vllm_092",
+        "xd670_h200_x16_vllm_092": "xd670_h200_x16_vllm_092",
+        "xd670_h200_x24_vllm_092": "xd670_h200_x24_vllm_092",
+        "xd670_h200_x8_nim": "xd670_h200_x8_nim",
+        "xd670_h200_x8_sglang": "xd670_h200_x8_sglang",
+        "xd670_h200_x8_sglang_049": "xd670_h200_x8_sglang_049",
+        "xe9680_mi300x_x8_sglang": "xe9680_mi300x_x8_sglang",
+        "xe9680_mi300x_x8_vllm_064": "xe9680_mi300x_x8_vllm_064",
+        "xe9680_mi300x_x8_vllm_065": "xe9680_mi300x_x8_vllm_065",
+        "xe9680_mi300x_x8_vllm_073": "xe9680_mi300x_x8_vllm_073",
+        "xe9680_mi300x_x8_vllm_091": "xe9680_mi300x_x8_vllm_091",
+        "b200_x8": "b200_x8"
+    }
+}

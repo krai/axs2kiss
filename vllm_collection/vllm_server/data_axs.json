@@ -1,0 +1,112 @@
+{
+    "_parent_entries": [ [ "^", "byname", "base_inference_server_recipe" ] ],
+    "_producer_rules": [
+        [ [ "openai_server", "inference_server=vllm", "load_balancer=default" ], [[ "get", "pipeline" ]] ]
+    ],
+
+    "inference_server": "vllm",
+
+    "quantization":             "None",
+    "swap_space":               0,
+    "gpu_memory_utilization":   0.95,
+    "max_num_batched_tokens":   65536,
+    "max_num_seqs":             2048,
+    "max_seq_len_to_capture":   2048,
+    "block_size":               16,
+    "max_model_len":            2048,
+    "num_scheduler_steps":      0,
+    "enforce_eager":            false,
+
+    "tunableop": false,
+    "tunableop_block": [ "^^", "get_tunableop_block" ],
+
+    "vllm_attention_backend": "undefined",
+    "flashinfer_workspace_size": 0,
+    "vllm_attention_block": [ "^^", "get_vllm_attention_block" ],
+
+    "aiter": false,
+    "aiter_env_dict": {
+        "VLLM_SEED": "42",
+        "VLLM_MLA_DISABLE": "0",
+        "VLLM_USE_ROCM_FP8_FLASH_ATTN": "0",
+        "VLLM_FP8_PADDING": "1",
+        "VLLM_USE_AITER_MOE": "1",
+        "VLLM_USE_AITER_BLOCK_GEMM": "1",
+        "VLLM_USE_AITER_MLA": "0"
+    },
+    "aiter_block": [ "^^", "get_aiter_block" ],
+
+    "logging_config_path": [ "^^", "get_path" ],
+    "chat_template_path": [ "^^", "get_path" ],
+    
+    "server_docker_image": [ "^^", "case", [ [ "^^", "get", "backend" ],
+        "cuda", "vllm/vllm-openai",
+        "rocm", "rocm/vllm-dev"
+    ]],
+    
+    "server_docker_image_tag": [ "^^", "case", [ [ "^^", "get", "backend" ],
+        "cuda", "v0.9.2",
+        "rocm", "nightly_main_20250219"
+    ]],
+
+    "docker_args_inference_server_specific": [ "^^", "substitute", 
+        "--group-add video --security-opt seccomp=unconfined --security-opt apparmor=unconfined --cap-add=SYS_PTRACE --env VLLM_LOGGING_CONFIG_PATH=/logging_config_path/logging_config.json --env VLLM_USE_TRITON_FLASH_ATTN=0 #{aiter_block}# #{tunableop_block}# #{vllm_attention_block}#"
+    ],
+
+    "server_command": [ "^^", "case", [ [ "^^", "get", "backend" ],
+        "cuda", "",
+        "rocm", "python3 -m vllm.entrypoints.openai.api_server"
+    ]],
+
+    "server_flags": {
+        "enforce-eager":                [ "^^", "get", "enforce_eager" ],
+        "disable-custom-all-reduce":    true,
+        "enable-chunked-prefill":       false,
+        "enable-prefix-caching":        false,
+        "disable-log-requests":         true,
+        "trust-remote-code":            true
+    },
+
+    "server_params": {
+        "model":                            [ "^^", "get", "model_path" ],
+        "tensor-parallel-size":             [ "^^", "get", "tp" ],
+        "pipeline-parallel-size":           [ "^^", "get", "pp" ],
+        "swap-space":                       [ "^^", "get", "swap_space" ],
+        "quantization":                     [ "^^", "get", "quantization" ],
+        "max-model-len":                    [ "^^", "get", "max_model_len" ],
+        "block-size":                       [ "^^", "get", "block_size" ],
+        "gpu-memory-utilization":           [ "^^", "get", "gpu_memory_utilization" ],
+        "max-seq-len-to-capture":           [ "^^", "get", "max_seq_len_to_capture" ],
+        "max-num-batched-tokens":           [ "^^", "get", "max_num_batched_tokens" ],
+        "max-num-seqs":                     [ "^^", "get", "max_num_seqs" ],
+        "kv-cache-dtype":                   [ "^^", "get_kv_cache_dtype" ],
+        "dtype":                            [ "^^", "get_dtype" ],
+        "load-format":                      [ "^^", "get_load_format" ],
+        "distributed-executor-backend":     "mp"
+    },
+
+    "port_in_docker_args": true,
+    "port_in_model_args": true,
+
+    "chat_template": false,
+    "chat_template_in_mapping": [ "^^", "case", [ [ "^^", "get", "chat_template" ],
+        true, [ "^^", "substitute", "-v #{chat_template_path}#:/chat_template_path" ],
+        false, ""
+    ]],
+    "chat_template_in_command": [ "^^", "case", [ [ "^^", "get", "chat_template" ],
+        true, "--chat-template /chat_template_path/mlperf_chat_template.jinja",
+        false, ""
+    ]],
+
+    "sd_ngram_num_speculative_tokens": 0,
+    "sd_ngram_prompt_lookup_max": 0,
+    "sd_ngram_in_command": [ "^^", "get_sd_ngram_in_command" ],
+
+    "num_scheduler_steps_in_command": [ "^^", "get_num_scheduler_steps_in_command" ],
+
+    "host_entries_mapping": [ "^^", "substitute",
+        "-v #{model_path}#:#{model_path}# -v #{logging_config_path}#:/logging_config_path #{chat_template_in_mapping}#"
+    ],
+
+    "run_in_docker": [ "^^", "substitute", "#{server_command}# #{server_flags_and_params_str}# #{chat_template_in_command}# #{sd_ngram_in_command}# #{num_scheduler_steps_in_command}#" ]
+}

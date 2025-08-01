@@ -1,0 +1,463 @@
+{
+    "_parent_entries": [
+        [ "^", "byname", "python_script" ],
+        [ "^", "byname", "base_loadgen_program" ],
+        [ "^", "byname", "entries_from_docker" ]
+    ],
+    "_producer_rules": [
+        [ [ "loadgen_output", "task=llm", "framework=openai" ], [[ "get", "pipeline" ]] ]
+    ],
+
+    "framework": "openai",
+    "inference_server": "vllm",
+    "verbosity": 0,
+    "iteration": 0,
+    "batch_size": 1,
+    "num_openai_workers": 1,
+    "num_loadgen_workers": 1,
+    "openai_client_max_retries": 0,
+    "openai_client_timeout": 600.0,
+    "openai_max_connections": 1000,
+    "openai_retry_delay_ms": 2000,
+    "loadgen_max_retry": 3,
+    "uvloop": true,
+    "max_retry_allowed": 100,
+    "result_valid": true,
+    "wait_for_server_timeout_s": 600,
+
+    "loadgen_dataset_size": 10,
+    "loadgen_buffer_size": 10,
+
+    "pipeline": [ "^^", "execute", [[
+        [ "run" ],
+        [ ],
+        [ "get_metrics" ],
+        [ ],
+        [ "change_logs_ownership" ],
+        [ ],
+        [ "stop_server" ],
+        [ ],
+        [ "clean_node_list" ],
+        [ ],
+        [ "get", "output_entry" ]
+    ]] ],
+
+    "backend": "cuda",
+    "load_balancer": [ "^^", "get_load_balancer"],
+
+    "num_gpus": 1,
+    "tp": 1,
+    "pp": 1,
+    "dp": 1,
+
+    "quantization":                 "None",
+    "q_device":                     "cuda:0",
+    "q_max_seq_len":                512,
+    "q_batch_size":                 1,
+    "q_group_size":                 128,
+    "q_quant_scheme":               "w_fp8_a_fp8",
+    "q_min_kv_scale":               0.0,
+    "q_quant_algo":                 "None",
+
+    "gpu_memory_utilization":       0.9,
+    "max_num_batched_tokens":       256,
+    "max_num_seqs":                 256,
+    "max_seq_len_to_capture":       256,
+    "block_size":                   1,
+    "max_model_len":                256,
+    "num_scheduler_steps":          0,
+
+    "vllm_attention_backend":       "undefined",
+    "flashinfer_workspace_size":    0,
+
+    "sd_ngram_num_speculative_tokens": 0,
+    "sd_ngram_prompt_lookup_max": 0,
+
+    "schedule_conservativeness":    1.0,
+    "chunked_prefill_size":         16384,
+    "mem_fraction_static":          0.9,
+    "max_running_requests":         1024,
+    "max_total_tokens":             1000000,
+    "max_prefill_tokens":           16384,
+    "stream_interval":              1,
+    "attention_backend":            "aiter",
+    "torch_compile_max_bs":         32,
+    "cuda_graph_max_bs":            0,
+    "cuda_graph_bs":                0,
+
+    "enable_torch_compile":             false,
+    "enable_mixed_chunk":               false,
+    "enable_dp_attention":              false,
+    "flashinfer_mla_disable_ragged":    false,
+    "disable_chunked_prefix_cache":     false,
+    "enable_dp_lm_head":                false,
+    "sglang_optimization_block":        [ "^^", "get_sglang_optimization_block" ],
+
+    "nim_model_profile":            "tensorrt_llm-h200-fp8-tp1-pp1-throughput",
+
+    "max_beam_width": 1,
+    "max_batch_size": 2048,
+    "max_num_tokens": 3584,
+    "max_seq_len": 2048,
+    "gpus_per_node": 1,
+    "kv_cache_free_gpu_memory_fraction": 0.95,
+
+    "enforce_eager":        false,
+    "enforce_eager_block":  [ "^^", "get_boolen_flag_block", [], {
+        "name": "enforce_eager",
+        "value": [ "^^", "get", "enforce_eager" ]
+    } ],
+
+    "tunableop":            false,
+    "tunableop_block":      [ "^^", "get_boolen_flag_block", [], {
+        "name": "tunableop",
+        "value": [ "^^", "get", "tunableop" ]
+    } ],
+
+    "aiter":                false,
+    "aiter_block":          [ "^^", "get_boolen_flag_block", [], {
+        "name": "aiter",
+        "value": [ "^^", "get", "aiter" ]
+    } ],
+
+    "chat_template":       false,
+    "chat_template_block":  [ "^^", "get_boolen_flag_block", [], {
+        "name": "chat_template",
+        "value": [ "^^", "get", "chat_template" ]
+    } ],
+
+    "node_hosts": [ "localhost" ],
+    "node_hosts_block": [ "^^", "get_node_hosts_block" ],
+    "nginx_lb_method": "least_conn",
+    "send_first_token": true,
+    "docker_network": "host",
+    "lb_docker_network": [ "^^", "get", "docker_network" ],
+    
+    "server_keepalive_connections": [ "^^", "get_server_keepalive_connections" ],
+
+    "server_docker_image": [ "^^", "get_server_docker_image" ],
+    "server_docker_image_tag": [ "^^", "get_server_docker_image_tag" ],
+
+    "hash": [ "^^", "get_hash" ],
+
+    "server_query_common_params": [ "^^", "substitute", [[
+        "openai_server",
+        [ "inference_server", "#{inference_server}#" ],
+        [ "load_balancer", "#{load_balancer}#" ],
+        [ "backend", "#{backend}#" ],
+        [ "model_path", "#{model_path}#" ],
+        [ "tp", "#{tp}#" ],
+        [ "pp", "#{pp}#" ],
+        [ "dp", "#{dp}#" ],
+        [ "num_gpus", "#{num_gpus}#" ],
+        [ "nginx_lb_method", "#{nginx_lb_method}#" ],
+        [ "server_keepalive_connections", "#{server_keepalive_connections}#" ],
+        [ "iteration", "#{iteration}#" ],
+        [ "server_docker_image", "#{server_docker_image}#" ],
+        [ "server_docker_image_tag", "#{server_docker_image_tag}#" ],
+        [ "wait_for_server_timeout_s", "#{wait_for_server_timeout_s}#" ],
+        [ "docker_network", "#{docker_network}#" ],
+        [ "lb_docker_network", "#{lb_docker_network}#" ],
+        "#{node_hosts_block}#",
+        "running_server+",
+        [ "hash", "#{hash}#" ]
+    ]] ],
+    "server_query_vllm_params": [ "^^", "substitute", [[
+        [ "quantization", "#{quantization}#" ],
+        [ "gpu_memory_utilization", "#{gpu_memory_utilization}#" ],
+        [ "max_num_batched_tokens", "#{max_num_batched_tokens}#" ],
+        [ "max_num_seqs", "#{max_num_seqs}#" ],
+        [ "max_seq_len_to_capture", "#{max_seq_len_to_capture}#" ],
+        [ "max_model_len", "#{max_model_len}#" ],
+        [ "block_size", "#{block_size}#" ],
+        [ "num_scheduler_steps", "#{num_scheduler_steps}#" ],
+        [ "vllm_attention_backend", "#{vllm_attention_backend}#" ],
+        [ "flashinfer_workspace_size", "#{flashinfer_workspace_size}#" ],
+        [ "sd_ngram_num_speculative_tokens", "#{sd_ngram_num_speculative_tokens}#" ],
+        [ "sd_ngram_prompt_lookup_max", "#{sd_ngram_prompt_lookup_max}#" ],
+        "#{enforce_eager_block}#",
+        "#{tunableop_block}#",
+        "#{aiter_block}#",
+        "#{chat_template_block}#"
+    ]] ],
+    "server_query_sglang_params": [ "^^", "substitute", [[
+        [ "quantization", "#{quantization}#" ],
+        [ "schedule_conservativeness", "#{schedule_conservativeness}#" ],
+        [ "mem_fraction_static", "#{mem_fraction_static}#" ],
+        [ "max_running_requests", "#{max_running_requests}#" ],
+        [ "max_total_tokens", "#{max_total_tokens}#" ],
+        [ "max_prefill_tokens", "#{max_prefill_tokens}#" ],
+        [ "stream_interval", "#{stream_interval}#" ],
+        [ "attention_backend", "#{attention_backend}#" ],
+        [ "cuda_graph_max_bs", "#{cuda_graph_max_bs}#" ],
+        [ "cuda_graph_bs", "#{cuda_graph_bs}#" ],
+        "#{sglang_optimization_block}#"
+    ]] ],
+    "server_query_nim_params": [ "^^", "substitute", [[
+        [ "nim_model_profile", "#{nim_model_profile}#" ]
+    ]] ],
+    "server_query_trtllm_params": [ "^^", "substitute", [[
+        [ "max_beam_width", "#{max_beam_width}#" ],
+        [ "max_batch_size", "#{max_batch_size}#" ],
+        [ "max_num_tokens", "#{max_num_tokens}#" ],
+        [ "max_seq_len", "#{max_seq_len}#" ],
+        [ "gpus_per_node", "#{gpus_per_node}#" ],
+        [ "kv_cache_free_gpu_memory_fraction", "#{kv_cache_free_gpu_memory_fraction}#" ]
+    ]] ],
+    "server_query_inference_server_params": [ "^^", "get", [ "^^", "substitute", "server_query_#{inference_server}#_params" ] ] ,
+
+    "server_query":             [ "^^", "get_server_query" ],
+    "server_entry_name":        [ "^^", "get_server_parameter", [], { "parameter_name": "name" } ],
+    "node_list":                [ "^^", "get_server_parameter", [], { "parameter_name": "node_list" } ],
+    "server_started":           [ "^^", "get_server_parameter", [], { "parameter_name": "server_started" } ],
+    "server_container_name":    [ "^^", "get_server_parameter", [], { "parameter_name": "server_container_name" } ],
+    "server_host":              [ "^^", "get_server_parameter", [], { "parameter_name": "openai_host" } ],
+    "server_port":              [ "^^", "get_server_parameter", [], { "parameter_name": "openai_port" } ],
+    "server_api_key":           "api_key",
+
+    "start_server": true,
+
+    "top_k":                    1,
+    "top_p":                    1,
+    "temperature":              0.0,
+    "seed":                     42,
+    "max_tokens":               256,
+    "min_tokens":               1,
+    "repetition_penalty":       1,
+    "frequency_penalty":        0,
+    "presence_penalty":         0,
+    "ignore_eos":               false,
+    "early_stopping":           false,
+    "use_beam_search":          false,
+    "skip_special_tokens":      false,
+    "detokenize":               false,
+
+    "max_length":               256,
+    "max_new_tokens":           256,
+
+    "pandas_query":         [ "python_package", "package_name=pandas" ],
+    "numpy_query":          [ "python_package", "package_name=numpy" ],
+    "transformers_query":   [ "python_package", "package_name=transformers" ],
+    "openai_query":         [ "python_package", "package_name=openai" ],
+    "pillow_query":         [ "python_package", "package_name=pillow" ],
+    "loadgen_query":        [ "python_package", "package_name=mlperf_loadgen" ],
+    "uvloop_query":         [ "python_package", "package_name=uvloop" ],
+
+    "python_deps": [
+        [ "^^", "python_sync_pip_package", [ [ "^^", "get", "numpy_query"  ] ] ],
+        [ "^^", "python_sync_pip_package", [ [ "^^", "get", "pandas_query" ] ] ],
+        [ "^^", "python_sync_pip_package", [ [ "^^", "get", "transformers_query" ] ] ],
+        [ "^^", "python_sync_pip_package", [ [ "^^", "get", "openai_query" ] ] ],
+        [ "^^", "python_sync_pip_package", [ [ "^^", "get", "pillow_query" ] ] ],
+        [ "^^", "python_sync_pip_package", [ [ "^^", "get", "loadgen_query" ] ] ],
+        [ "^^", "python_sync_pip_package", [ [ "^^", "get", "uvloop_query" ] ] ]
+    ],
+
+    "interactivity_suffix": [ "^^", "case", [ [ "^^", "get", "loadgen_scenario" ],
+        "Interactive", "-interactive" ],
+        { "default_value": "" }
+    ],
+    "hostname": [ "^", "func", "socket.gethostname" ],
+    "sut_name": [ "^^", "get", "hostname" ],
+    "model_name": [ "^^", "get", "task" ],
+    "model_family": [ "^^", "get", "task" ],
+    "model_variant": "UNSET",
+    "model_precision": "UNSET",
+    "mlperf_model_name": [ "^^", "substitute", "#{model_family}#-#{model_variant}##{interactivity_suffix}#-#{model_precision}#" ],
+    "mlperf_conf_model_name": [ "^^", "substitute", "#{task}#-#{model_variant}##{interactivity_suffix}#" ],
+    "shortened_mlperf_model_name": [ "^^", "get", "mlperf_conf_model_name" ],
+
+    "model_query_default": [ "^^", "substitute", [[
+        "downloaded",
+        "hf_model",
+        [ "model_family", "#{model_family}#" ],
+        [ "variant", "#{model_variant}#" ]
+    ]] ],
+
+    "model_query_quantized": [ "^^", "substitute", [[
+        "quantized",
+        [ "method", "#{quantization}#" ],
+        [ "model_path", "#{model_path_default}#" ],
+        [ "model_family", "#{model_family}#" ],
+        [ "model_variant", "#{model_variant}#" ],
+        [ "device", "#{q_device}#" ],
+        [ "max_seq_len", "#{q_max_seq_len}#" ],
+        [ "batch_size", "#{q_batch_size}#" ],
+        [ "group_size", "#{q_group_size}#" ],
+        [ "quant_scheme", "#{q_quant_scheme}#" ],
+        [ "min_kv_scale", "#{q_min_kv_scale}#" ],
+        [ "quant_algo", "#{q_quant_algo}#" ]
+    ]] ],
+
+    "model_path": [ "^^", "get_model_path" ],
+
+    "checkpoint_query": [ "^^", "substitute", [[
+        "downloaded",
+        "hf_tokeniser",
+        [ "model_family", "#{task}#" ],
+        [ "variant", "#{model_variant}#" ]
+    ]] ],
+    "checkpoint_entry": [ "^", "byquery", [[ "^^", "get", "checkpoint_query" ]], {}, [ "checkpoint_query" ] ],
+    "checkpoint_path": [ "^^", "execute", [[
+        [ "get", "checkpoint_entry" ],
+        [ "get_path" ]
+    ]] ],
+
+    "dataset_name": "UNSET",
+    "dataset_local_path": "UNSET",
+    "dataset_query": [ "^^", "substitute", [[ 
+        "downloaded",
+        [ "dataset_name", "#{dataset_name}#" ],
+        [ "model_family", "#{task}#" ],
+        [ "variant", "#{model_variant}#" ]
+    ]] ],
+    "dataset_entry": [ "^", "byquery", [[ "^^", "get", "dataset_query" ]], {}, ["dataset_query"] ],
+    "dataset_path": [ "^^", "execute", [[
+        [ "get", "dataset_entry" ],
+        [ "get_path", [ "^^", "get", "dataset_local_path"] ]
+    ]] ],
+
+    "dtype": "UNSET",
+    "benchmark_output_data_type": "UNSET",
+
+    "retrained": "UNSET",
+    "input_data_types": "UNSET",
+    "weight_data_types": "UNSET",
+    "weight_transformations": "UNSET",
+    "url": "UNSET",
+
+    "output_entry_param_names": [
+        "task",
+        "framework",
+        "inference_server",
+        "verbosity",
+        "iteration",
+        "batch_size",
+        "num_openai_workers",
+        "num_loadgen_workers",
+        "backend",
+        "load_balancer",
+        "openai_retry_delay_ms",
+        "openai_client_max_retries",
+        "openai_client_timeout",
+        "openai_max_connections",
+        "loadgen_max_retry",
+        "nginx_lb_method",
+        "server_keepalive_connections",
+        "send_first_token",
+        "uvloop",
+        "sut_name",
+        "start_server",
+
+        "mlperf_model_name",
+        "mlperf_conf_model_name",
+        "shortened_mlperf_model_name",
+        "model_name",
+        "model_family",
+        "model_variant",
+        "model_precision",
+        "model_path",
+        "checkpoint_path",
+        "dataset_path",
+
+        "server_host",
+        "server_port",
+        "server_api_key",
+        "server_query",
+        "server_entry_name",
+        "server_container_name",
+        "node_list",
+        "server_started",
+        "server_docker_image",
+        "server_docker_image_tag",
+        "max_retry_allowed",
+        "result_valid",
+        "wait_for_server_timeout_s",
+        "docker_network",
+        "lb_docker_network",
+
+        "num_gpus",
+        "tp",
+        "pp",
+        "dp",
+        
+        "quantization",
+
+        "gpu_memory_utilization",
+        "max_num_batched_tokens",
+        "max_num_seqs",
+        "block_size",
+        "max_model_len",
+        "max_seq_len_to_capture",
+        "num_scheduler_steps",
+        "sd_ngram_num_speculative_tokens",
+        "sd_ngram_prompt_lookup_max",
+
+        "schedule_conservativeness",
+        "chunked_prefill_size",
+        "mem_fraction_static",
+        "max_running_requests",
+        "enable_torch_compile",
+        "torch_compile_max_bs",
+        "max_total_tokens",
+        "max_prefill_tokens",
+        "stream_interval",
+        "attention_backend",
+        "flashinfer_mla_disable_ragged",
+        "enable_mixed_chunk",
+        "enable_dp_attention",
+        "cuda_graph_max_bs",
+        "cuda_graph_bs",
+        "disable_chunked_prefix_cache",
+        "enable_dp_lm_head",
+
+        "max_beam_width",
+        "max_batch_size",
+        "max_num_tokens",
+        "max_seq_len",
+        "gpus_per_node",
+        "kv_cache_free_gpu_memory_fraction",
+
+        "top_k",
+        "top_p",
+        "temperature",
+        "seed",
+        "max_tokens",
+        "min_tokens",
+        "repetition_penalty",
+        "frequency_penalty",
+        "presence_penalty",
+        "ignore_eos",
+        "early_stopping",
+        "use_beam_search",
+        "skip_special_tokens",
+        "detokenize",
+
+        "max_length",
+        "max_new_tokens",
+
+        "dtype",
+        "benchmark_output_data_type",
+
+        "retrained",
+        "input_data_types",
+        "weight_data_types",
+        "weight_transformations",
+        "url"
+    ],
+
+    "output_json_path": [ "^^", "execute", [[
+        [ "get", "output_entry" ],
+        [ "get_path", "program_output.json" ]
+    ]] ],
+
+    "env": [ "^^", "ext_use_python_deps" ],
+
+    "script_extra_params": [ "^^", "substitute", "#{input_parameters_file_path}# #{output_json_path}#" ],
+
+    "script_entry": [ "^", "byname", "base_loadgen_client_recipe" ],
+    "rel_script_path": [ "^^", "execute", [[
+        [ "get", "script_entry" ],
+        [ "get_path", "loadgen_client.py" ]
+    ]] ]
+}
