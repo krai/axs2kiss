@@ -1,0 +1,11 @@
+{
+    "_parent_entries": [
+        [ "^", "core_collection", "hide_from_release" ]
+    ],
+    "tags": [
+        "collection"
+    ],
+    "contained_entries": {
+        "trtllm_server": "trtllm_server"
+    }
+}

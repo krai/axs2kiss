@@ -1,0 +1,199 @@
+{
+
+    "backend": "cuda",
+    "inference_server": "vllm",
+    "load_balancer": "UNSET",
+
+    "num_gpus": [ "^^", "get_num_gpus" ],
+    "tp": 1,
+    "pp": 1,
+    "dp": 1,
+
+    "quantization":                 "None",
+
+    "sd_ngram_num_speculative_tokens":  0,
+    "sd_ngram_prompt_lookup_max":       0,
+
+    "gpu_memory_utilization":       0.9,
+    "max_num_batched_tokens":       0,
+    "max_num_seqs":                 256,
+    "swap_space":                   4,
+    "block_size":                   16,
+    "max_model_len":                0,
+    "num_scheduler_steps":          0,
+    "cudagraph_mode":               "UNSET",
+    "cuda_graph_sizes":             0,
+    "max_cudagraph_capture_size":   0,
+    "enforce_eager":                0,
+    "async_scheduling":             0,
+    "disable_log_requests":         0,
+    "max_seq_len_to_capture":       0,
+    "use_kv_cache_dtype":           0,
+    "use_dtype":                    0,
+    "use_triton_flash_attn":        1,
+    "disable_custom_all_reduce":    0,
+    "disable_nccl_p2p":             0,
+    "disable_nccl_shm":             0,
+
+    "vllm_attention_backend":       "undefined",
+    "flashinfer_workspace_size":    0,
+
+    "schedule_conservativeness":    1.0,
+    "chunked_prefill_size":         16384,
+    "mem_fraction_static":          0.9,
+    "max_running_requests":         1024,
+    "max_total_tokens":             1000000,
+    "max_prefill_tokens":           16384,
+    "stream_interval":              1,
+    "attention_backend":            "aiter",
+    "torch_compile_max_bs":         32,
+    "cuda_graph_max_bs":            0,
+    "cuda_graph_bs":                0,
+
+    "enable_torch_compile":             false,
+    "enable_mixed_chunk":               false,
+    "enable_dp_attention":              false,
+    "flashinfer_mla_disable_ragged":    false,
+    "disable_chunked_prefix_cache":     false,
+    "enable_dp_lm_head":                false,
+    "sglang_optimization_block":        [ "^^", "get_sglang_optimization_block" ],
+
+    "nim_model_profile":            "tensorrt_llm-h200-fp8-tp1-pp1-throughput",
+
+    "max_beam_width": 1,
+    "max_batch_size": 2048,
+    "max_num_tokens": 3584,
+    "max_seq_len": 2048,
+    "gpus_per_node": 1,
+    "kv_cache_free_gpu_memory_fraction": 0.95,
+
+    "tunableop":            false,
+    "tunableop_block":      [ "^^", "get_boolean_flag_block", [], {
+        "name": "tunableop",
+        "value": [ "^^", "get", "tunableop" ]
+    } ],
+
+    "aiter":                false,
+    "aiter_block":          [ "^^", "get_boolean_flag_block", [], {
+        "name": "aiter",
+        "value": [ "^^", "get", "aiter" ]
+    } ],
+
+    "chat_template":       false,
+    "chat_template_block":  [ "^^", "get_boolean_flag_block", [], {
+        "name": "chat_template",
+        "value": [ "^^", "get", "chat_template" ]
+    } ],
+
+    "docker_network": "host",
+    "lb_docker_network": [ "^^", "get", "docker_network" ],
+
+    "node_hosts": [ "localhost" ],
+    "node_hosts_block": [ "^^", "get_node_hosts_block" ],
+    "nginx_lb_method": "least_conn",
+    "send_first_token": true,
+    
+    "server_keepalive_connections": 0,
+    "wait_for_server_timeout_s": 600,
+
+    "server_docker_image": [ "^^", "get_server_docker_image" ],
+    "server_docker_image_tag": [ "^^", "get_server_docker_image_tag" ],
+
+    "hash_block": [ "^^", "get_hash_block" ],
+
+    "start_server_flag": [ "^^", "case", [ [ "^^", "get", "start_server" ],
+        true, "start_server+",
+        false, "start_server-"
+        ]
+    ],
+
+    "endpoint_query_common_params": [ "^^", "substitute", [[
+        "endpoint",
+        "openai",
+        [ "inference_server", "#{inference_server}#" ],
+        [ "desired_load_balancer", "#{load_balancer}#" ],
+        [ "backend", "#{backend}#" ],
+        [ "model_path", "#{model_path}#" ],
+        [ "tp", "#{tp}#" ],
+        [ "pp", "#{pp}#" ],
+        [ "dp", "#{dp}#" ],
+        [ "num_gpus", "#{num_gpus}#" ],
+        [ "nginx_lb_method", "#{nginx_lb_method}#" ],
+        [ "server_keepalive_connections", "#{server_keepalive_connections}#" ],
+        [ "iteration", "#{iteration}#" ],
+        [ "server_docker_image", "#{server_docker_image}#" ],
+        [ "server_docker_image_tag", "#{server_docker_image_tag}#" ],
+        [ "wait_for_server_timeout_s", "#{wait_for_server_timeout_s}#" ],
+        "#{node_hosts_block}#",
+        "#{start_server_flag}#",
+        "#{hash_block}#",
+        "running+"
+    ]] ],
+    "endpoint_query_vllm_params": [ "^^", "substitute", [[
+        [ "quantization", "#{quantization}#" ],
+        [ "gpu_memory_utilization", "#{gpu_memory_utilization}#" ],
+        [ "max_num_batched_tokens", "#{max_num_batched_tokens}#" ],
+        [ "max_num_seqs", "#{max_num_seqs}#" ],
+        [ "max_seq_len_to_capture", "#{max_seq_len_to_capture}#" ],
+        [ "swap_space", "#{swap_space}#" ],
+        [ "max_model_len", "#{max_model_len}#" ],
+        [ "block_size", "#{block_size}#" ],
+        [ "num_scheduler_steps", "#{num_scheduler_steps}#" ],
+        [ "vllm_attention_backend", "#{vllm_attention_backend}#" ],
+        [ "flashinfer_workspace_size", "#{flashinfer_workspace_size}#" ],
+        [ "cudagraph_mode", "#{cudagraph_mode}#" ],
+        [ "cuda_graph_sizes", "#{cuda_graph_sizes}#" ],
+        [ "max_cudagraph_capture_size", "#{max_cudagraph_capture_size}#" ],
+        [ "enforce_eager", "#{enforce_eager}#" ],
+        [ "async_scheduling", "#{async_scheduling}#" ],
+        [ "disable_log_requests", "#{disable_log_requests}#" ],
+        [ "use_kv_cache_dtype", "#{use_kv_cache_dtype}#" ],
+        [ "use_dtype", "#{use_dtype}#" ],
+        [ "use_triton_flash_attn", "#{use_triton_flash_attn}#" ],
+        [ "disable_nccl_p2p", "#{disable_nccl_p2p}#" ],
+        [ "disable_nccl_shm", "#{disable_nccl_shm}#" ],
+        [ "disable_custom_all_reduce", "#{disable_custom_all_reduce}#" ],
+        "#{tunableop_block}#",
+        "#{aiter_block}#",
+        "#{chat_template_block}#"
+    ]] ],
+    "endpoint_query_sglang_params": [ "^^", "substitute", [[
+        [ "quantization", "#{quantization}#" ],
+        [ "schedule_conservativeness", "#{schedule_conservativeness}#" ],
+        [ "mem_fraction_static", "#{mem_fraction_static}#" ],
+        [ "max_running_requests", "#{max_running_requests}#" ],
+        [ "max_total_tokens", "#{max_total_tokens}#" ],
+        [ "max_prefill_tokens", "#{max_prefill_tokens}#" ],
+        [ "stream_interval", "#{stream_interval}#" ],
+        [ "attention_backend", "#{attention_backend}#" ],
+        [ "cuda_graph_max_bs", "#{cuda_graph_max_bs}#" ],
+        [ "cuda_graph_bs", "#{cuda_graph_bs}#" ],
+        "#{sglang_optimization_block}#"
+    ]] ],
+    "endpoint_query_nim_params": [ "^^", "substitute", [[
+        [ "nim_model_profile", "#{nim_model_profile}#" ]
+    ]] ],
+    "endpoint_query_trtllm_params": [ "^^", "substitute", [[
+        [ "max_beam_width", "#{max_beam_width}#" ],
+        [ "max_batch_size", "#{max_batch_size}#" ],
+        [ "max_num_tokens", "#{max_num_tokens}#" ],
+        [ "max_seq_len", "#{max_seq_len}#" ],
+        [ "gpus_per_node", "#{gpus_per_node}#" ],
+        [ "kv_cache_free_gpu_memory_fraction", "#{kv_cache_free_gpu_memory_fraction}#" ]
+    ]] ],
+    "endpoint_query_aviator_params": [ "^^", "substitute", [[
+        [ "batch_size", "#{batch_size}#" ]
+    ]] ],
+    "endpoint_query_inference_server_params": [ "^^", "get", [ "^^", "substitute", "endpoint_query_#{inference_server}#_params" ] ] ,
+
+    "endpoint_query":           [ "^^", "get_endpoint_query" ],
+    "endpoint_entry_name":      [ "^^", "get_endpoint_parameter", [], { "parameter_name": "name" } ],
+    "server_started":           [ "^^", "get_endpoint_parameter", [], { "parameter_name": "server_started" } ],
+    "server_host":              [ "^^", "get_endpoint_parameter", [], { "parameter_name": "server_host" } ],
+    "server_port":              [ "^^", "get_endpoint_parameter", [], { "parameter_name": "server_port" } ],
+    "server_api_key":           "api_key",
+
+    "server_url":               [ "^^", "substitute", "#{server_host}#:#{server_port}#" ],
+
+    "start_server": true
+}

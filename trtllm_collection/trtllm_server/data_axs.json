@@ -1,0 +1,47 @@
+{
+    "_parent_entries": [ [ "^", "byname", "base_inference_server_recipe" ] ],
+    "_producer_rules": [
+        [ [ "openai_server", "inference_server=trtllm", "load_balancer=default" ], [[ "get", "pipeline" ]] ]
+    ],
+
+    "inference_server": "trtllm",
+
+    "max_beam_width":                       1,
+    "max_batch_size":                       2048,
+    "max_num_tokens":                       3584,
+    "max_seq_len":                          2048,
+    "gpus_per_node":                        1,
+    "kv_cache_free_gpu_memory_fraction":    0.95,
+
+    "server_docker_image": "nvcr.io/nvidia/tensorrt-llm/release",
+    "server_docker_image_tag": "release:1.0.0rc3",
+
+    "docker_args_inference_server_specific": [ "^^", "substitute", 
+        "--ulimit memlock=-1 --ulimit stack=67108864"
+    ],
+
+    "server_command": [ "^^", "substitute", "trtllm-serve serve #{model_path}#" ],
+
+    "server_flags": {
+        "trust_remote_code":                    true
+    },
+
+    "server_params": {
+        "host":                                 "0.0.0.0",
+        "tp_size":                              [ "^^", "get", "tp" ],
+        "pp_size":                              [ "^^", "get", "pp" ],
+        "max_beam_width":                       [ "^^", "get", "max_beam_width" ],
+        "max_batch_size":                       [ "^^", "get", "max_batch_size" ],
+        "max_num_tokens":                       [ "^^", "get", "max_num_tokens" ],
+        "max_seq_len":                          [ "^^", "get", "max_seq_len" ],
+        "gpus_per_node":                        [ "^^", "get", "gpus_per_node" ],
+        "kv_cache_free_gpu_memory_fraction":    [ "^^", "get", "kv_cache_free_gpu_memory_fraction" ]
+    },
+
+    "port_in_docker_args": true,
+    "port_in_model_args": true,
+
+    "host_entries_mapping": [ "^^", "substitute",
+        "-v #{model_path}#:#{model_path}#"
+    ]
+}

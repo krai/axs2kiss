@@ -1,0 +1,58 @@
+{
+    "_parent_entries": [[ "^", "byname", "base_loadgen_client_recipe" ]],
+    "_producer_rules": [
+        [ [ "loadgen_output", "task=llama2", "framework=openai" ], [[ "get", "pipeline" ]] ]
+    ],
+
+    "loadgen_dataset_size": 24576,
+    "loadgen_buffer_size": 24576,
+
+    "num_gpus": 8,
+    "tp": 1,
+    "pp": 1,
+    "dp": 8,
+
+    "quantization":             "fp8",
+    "gpu_memory_utilization":   0.95,
+    "max_num_batched_tokens":   65536,
+    "max_num_seqs":             2048,
+    "block_size":               16,
+    "max_model_len":            2048,
+    "num_scheduler_steps":      0,
+
+    "top_k": 1,
+    "top_p": 1,
+    "temperature": 0.0,
+    "seed": 42,
+    "max_tokens": 1024,
+    "min_tokens": 1,
+    "repetition_penalty": 1,
+    "frequency_penalty": 0,
+    "presence_penalty": 0,
+    "ignore_eos": false,
+    "early_stopping": false,
+    "use_beam_search": false,
+    "skip_special_tokens": false,
+    "detokenize": false,
+
+    "max_length": 1024,
+    "max_new_tokens": 1024,
+    "dmx_model_name": "",
+
+    "model_variant": "70b",
+    "model_precision": "99.9",
+
+    "dataset_name": "openorca",
+    "dataset_local_path": "open_orca_gpt4_tokenized_llama.sampled_24576.pkl",
+
+    "output_entry_parents": [ "AS^IS", "AS^IS", [ "^", "byname", "base_llama2_loadgen_experiment" ] ],
+
+    "dtype": "float32",
+    "benchmark_output_data_type": "int32",
+
+    "retrained": "UNSET",
+    "input_data_types": "UNSET",
+    "weight_data_types": "UNSET",
+    "weight_transformations": "UNSET",
+    "url": "UNSET"
+}

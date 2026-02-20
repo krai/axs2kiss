@@ -1,0 +1,109 @@
+{
+    "_parent_entries": [ [ "^", "byname", "base_inference_server_recipe" ] ],
+    "_producer_rules": [
+        [ [ "openai_server", "inference_server=vllm", "load_balancer=default" ], [[ "get", "pipeline" ]] ]
+    ],
+
+    "inference_server":                 "vllm",
+
+    "swap_space":                       0,
+    "gpu_memory_utilization":           0,
+    "max_num_seqs":                     0,
+    "block_size":                       0,
+
+    "cudagraph_mode":                  "UNSET",
+
+    "quantization":                     "None",
+    "max_num_batched_tokens":           0,
+    "max_model_len":                    0,
+    "num_scheduler_steps":              0,
+    "max_seq_len_to_capture":           0,
+    "cuda_graph_sizes":                 0,
+    "max_cudagraph_capture_size":       0,
+    "sd_ngram_num_speculative_tokens":  0,
+    "sd_ngram_prompt_lookup_max":       0,
+
+    "enforce_eager":                    0,
+    "async_scheduling":                 0,
+    "disable_log_requests":             0,
+    "disable_custom_all_reduce":        0,
+    "use_kv_cache_dtype":               0,
+    "use_dtype":                        0,
+
+    "use_triton_flash_attn":            1,
+    "triton_attn_block":                [ "^^", "get_triton_attn_block" ],
+
+    "disable_nccl_p2p":                 0,
+    "disable_nccl_shm":                 0,
+    "nccl_block":                       [ "^^", "get_nccl_block" ],
+
+    "tunableop":                        false,
+    "tunableop_block":                  [ "^^", "get_tunableop_block" ],
+
+    "vllm_attention_backend":           "undefined",
+    "flashinfer_workspace_size":        0,
+    "vllm_attention_block":             [ "^^", "get_vllm_attention_block" ],
+
+    "aiter": false,
+    "aiter_env_dict": {
+        "VLLM_SEED":                    "42",
+        "VLLM_MLA_DISABLE":             "0",
+        "VLLM_USE_ROCM_FP8_FLASH_ATTN": "0",
+        "VLLM_FP8_PADDING":             "1",
+        "VLLM_USE_AITER_MOE":           "1",
+        "VLLM_USE_AITER_BLOCK_GEMM":    "1",
+        "VLLM_USE_AITER_MLA":           "0"
+    },
+    "aiter_block": [ "^^", "get_aiter_block" ],
+
+    "logging_config_path": [ "^^", "get_path" ],
+    
+    "server_docker_image": [ "^^", "case", [ [ "^^", "get", "backend" ],
+        "cuda", "vllm/vllm-openai",
+        "rocm", "rocm/vllm-dev"
+    ]],
+    
+    "server_docker_image_tag": [ "^^", "case", [ [ "^^", "get", "backend" ],
+        "cuda", "v0.11.0",
+        "rocm", "nightly_main_20250219"
+    ]],
+
+    "docker_args_inference_server_specific": [ "^^", "substitute", 
+        "--group-add video --security-opt seccomp=unconfined --security-opt apparmor=unconfined --cap-add=SYS_PTRACE --env VLLM_LOGGING_CONFIG_PATH=/logging_config_path/logging_config.json #{nccl_block}# #{triton_attn_block}# #{aiter_block}# #{tunableop_block}# #{vllm_attention_block}#"
+    ],
+
+    "server_command": [ "^^", "case", [ [ "^^", "get", "backend" ],
+        "cuda", "",
+        "rocm", "python3 -m vllm.entrypoints.openai.api_server"
+    ]],
+
+    "server_flags": {
+        "enforce-eager":                [ "^^", "get_enforce_eager" ],
+        "async-scheduling":             [ "^^", "get_async_scheduling" ],
+        "no-enable-prefix-caching":     true,
+        "trust-remote-code":            true
+    },
+
+    "server_params": {
+        "model":                            [ "^^", "get", "model_path" ],
+        "tensor-parallel-size":             [ "^^", "get", "tp" ],
+        "pipeline-parallel-size":           [ "^^", "get", "pp" ]
+    },
+
+    "extra_server_params": [ "^^", "get_extra_server_params" ],
+
+    "port_in_docker_args": true,
+    "port_in_model_args": true,
+
+    "chat_template": false,
+    "chat_template_path": [ "^^", "get_path" ],
+    "chat_template_path_in_container": "/chat_template_path/mlperf_chat_template.jinja",
+    "chat_template_in_mapping": [ "^^", "case", [ [ "^^", "get", "chat_template" ],
+        true, [ "^^", "substitute", "-v #{chat_template_path}#:/chat_template_path" ],
+        false, ""
+    ]],
+
+    "host_entries_mapping": [ "^^", "substitute",
+        "-v #{model_path}#:#{model_path}# -v #{logging_config_path}#:/logging_config_path #{chat_template_in_mapping}#"
+    ]
+}

@@ -1,0 +1,16 @@
+{
+    "_parent_entries": [
+        [
+            "^",
+            "core_collection"
+        ]
+    ],
+    "tags": [
+        "collection"
+    ],
+    "contained_entries": {
+        "base_loadgen_client_recipe": "base_loadgen_client_recipe",
+        "llama2_using_openai_loadgen": "llama2_using_openai_loadgen"
+    },
+    "__completed": "2026.02.20_10h55m08s"
+}
