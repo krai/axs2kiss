@@ -1,0 +1,12 @@
+{
+    "_parent_entries": [
+        [ "^", "core_collection" ]
+    ],
+    "tags": [
+        "collection"
+    ],
+    "contained_entries": {
+        "vllm_server": "vllm_server",
+        "vllm_server_parameters": "vllm_server_parameters"
+    }
+}

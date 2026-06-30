@@ -1,0 +1,64 @@
+{
+    "_parent_entries": [
+        [ "^", "byname", "base_mlcommons_endpoints_recipe" ]
+    ],
+
+    "_producer_rules": [
+        [ [ "endpoints_output", "task=llama3_1_70b" ], [[ "get", "pipeline" ]] ]
+    ],
+
+    "task": "llama3_1_70b",
+    "inference_server": "vllm",
+
+    "server_keepalive_connections": [ "^^", "get_server_keepalive_connections" ],
+
+    "num_workers": 4,
+
+    "model_family": "llama3_1",
+    "model_variant": "70b",
+    "model_query": [ "^^", "substitute", [[
+        "downloaded",
+        "hf_model",
+        [ "model_family", "#{model_family}#" ],
+        [ "variant", "#{model_variant}#" ],
+        [ "hf_token", "#{hf_token}#" ]
+    ]] ],
+
+    "benchmark_name": "online-llama3_1-70b-openorca-benchmark",
+    "datasets_config": [
+        {
+            "name": "open_orca::llama2_70b",
+            "type": "accuracy",
+            "accuracy_config": {
+                "eval_method": "rouge",
+                "extractor": "identity_extractor",
+                "ground_truth": "output"
+            }
+        },
+        {
+            "name": "open_orca::llama2_70b",
+            "type": "performance"
+        }
+    ],
+
+    "model_config": {
+        "name": [ "^^", "get", "model_path" ],
+        "temperature": 0,
+        "top_p": 1,
+        "max_new_tokens": 1024
+    },
+
+    "init_evaluation_path": [ "^^", "get_path", "init_evaluation.py" ],
+    "prepare": [ "^^", "execute", [[
+        [ "get_kernel" ],
+        [ "byname", "python_script" ],
+        [ "run", [], {
+                "python_deps": [
+                    [ "AS^IS", "^^", "python_sync_pip_package", "python_package,package_name=nltk" ]
+                ],
+                "abs_script_path": [ "^^", "get", "init_evaluation_path" ],
+                "desired_python_version": "3.12",
+                "capture_output": true
+            } ]
+    ]], {} ]
+}

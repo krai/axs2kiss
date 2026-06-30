@@ -1,0 +1,160 @@
+{
+    "_parent_entries": [
+        [ "^", "byname", "python_in_shell" ],
+        [ "^", "byname", "entry_creator" ],
+        [ "^", "byname", "base_client_recipe" ]
+    ],
+
+    "pipeline": [ "^^", "execute", [[
+        [ "touch", "prepare" ],
+        [ ],
+        [ "run" ],
+        [ ],
+        [ "maybe_deactivate_endpoint" ],
+        [ ],
+        [ "get", "stored_newborn_entry" ]
+    ]] ],
+
+    "task": "UNSET",
+    "inference_server": "vllm",
+
+    "prepare": "",
+
+    "hash": [ "^^", "get_hash" ],
+    "newborn_name_template": "generated_by_endpoints_task_#{task}#_#{hash}#",
+
+    "server_keepalive_connections": [ "^^", "get_server_keepalive_connections" ],
+
+    "pyyaml_query": [ "python_package", "package_name=pyyaml", "desired_python_version===3.12" ],
+
+    "_BEFORE_CODE_LOADING": [ "^^", "execute", [[
+        ["get_kernel"],
+        ["byquery", [[ "^^", "get", "pyyaml_query" ]] ],
+        ["use"]
+    ]] ],
+
+    "desired_python_version": "3.12",
+    "python_deps": [
+        [ "^^", "python_sync_pip_package", [[
+            "python_package",
+            "package_name=inference-endpoints"
+        ]] ],
+        [ "^^", "python_sync_pip_package", [[ 
+            "python_package",
+            "package_name=endpoints-submission-cli",
+            ["desired_python_version", [ "^^", "get", "desired_python_version" ] ]
+        ]] ],
+        [ "^^", "python_sync_pip_package", [[ 
+            "python_package",
+            "package_name=evaluate",
+            ["desired_python_version", [ "^^", "get", "desired_python_version" ] ]
+        ]] ],
+        [ "^^", "python_sync_pip_package", [[ 
+            "python_package",
+            "package_name=rouge_score",
+            ["desired_python_version", [ "^^", "get", "desired_python_version" ] ]
+        ]] ]
+    ],
+
+    "model_query": "UNSET",
+    "model_entry": [ "^", "byquery",
+        [[ "^^", "get", "model_query" ]],
+        {},
+        [ "model_query" ]
+    ],
+    "model_path": [ "^^", "execute", [[
+        [ "get", "model_entry" ],
+        [ "get_path" ]
+    ]] ],
+
+    "min_duration_ms": 600000,
+    "max_duration_ms": 600000,
+    "target_qps": 0,
+    "n_samples_to_issue": [ "^^", "get_n_samples_to_issue" ],
+    "worker_initialization_timeout": 60.0,
+    "worker_gc_mode": "relaxed",
+    "metrics_tokenizer_workers": [ "^^", "get_metrics_tokenizer_workers" ],
+    "metrics_drain_timeout_s": 60.0,
+    "target_concurrency": 1,
+    "timeout": 7200,
+    "num_workers": 1,
+    "random_seed": 42,
+    "warmup_enabled": false,
+    "warmup_n_requests": 0,
+    "warmup_data_source": "UNSET",
+    "benchmark_name": "UNSET",
+    "model_config": {},
+    "datasets_config": [],
+    "api_type": "openai",
+
+    "endpoint_url": [ "^^", "substitute", "http://#{server_url}#"],
+
+    "config_dict": {
+        "name": [ "^^", "get", "benchmark_name" ],
+        "version": "1.0",
+        "type": "online",
+        "model_params": [ "^^", "get", "model_config" ],
+        "datasets": [ "^^", "get", "datasets_config" ],
+        "settings": {
+            "runtime": {
+                "min_duration_ms": [ "^^", "get", "min_duration_ms" ],
+                "max_duration_ms": [ "^^", "get", "max_duration_ms" ],
+                "scheduler_random_seed": [ "^^", "get", "random_seed" ],
+                "dataloader_random_seed": [ "^^", "get", "random_seed" ],
+                "n_samples_to_issue": [ "^^", "get", "n_samples_to_issue" ]
+            },
+            "load_pattern": {
+                "type": "concurrency",
+                "target_concurrency": [ "^^", "get", "target_concurrency" ]
+            },
+            "client": {
+                "num_workers": [ "^^", "get", "num_workers" ],
+                "worker_initialization_timeout": [ "^^", "get", "worker_initialization_timeout" ],
+                "log_level": "WARN",
+                "worker_gc_mode": [ "^^", "get", "worker_gc_mode" ],
+                "stream_all_chunks": true
+            },
+            "drain": {
+                "metrics_tokenizer_workers": [ "^^", "get", "metrics_tokenizer_workers" ],
+                "metrics_drain_timeout_s": [ "^^", "get", "metrics_drain_timeout_s" ]
+            },
+            "warmup": {
+                "enabled": [ "^^", "get", "warmup_enabled" ],
+                "salt": true,
+                "drain": true,
+                "n_requests": [ "^^", "get", "warmup_n_requests" ],
+                "warmup_random_seed": [ "^^", "get", "random_seed" ]
+            }
+        },
+        "endpoint_config": {
+            "endpoints": [ [ "^^", "get", "endpoint_url" ] ],
+            "api_key": null,
+            "api_type": [ "^^", "get", "api_type" ]
+        },
+        "report_dir": [ "^^", "get", "newborn_entry_path" ],
+        "timeout": [ "^^", "get", "timeout" ]
+    },
+
+    "config_file_name": "config.yaml",
+    "config_path": [ "^^", "get_config_path" ],
+
+    "newborn_entry_param_names": [],
+    "newborn_parent_names": [ "base_endpoints_experiment" ],
+
+    "hf_home": [ "^^", "get_path" ],
+    "hf_token": "UNSET",
+
+    "extra_env": {
+        "HF_HOME": [ "^^", "get", "hf_home" ],
+        "HF_TOKEN": [ "^^", "get", "hf_token" ]
+    },
+
+    "in_dir": [ "^", "execute", [[
+        [ "byquery", "git_repo,collection,url=https://github.com/mlcommons/endpoints" ],
+        [ "get_path" ]
+    ]] ],
+
+    "shell_cmd": [ "^^", "substitute",
+        "inference-endpoint benchmark from-config -c #{config_path}#"
+    ]
+}

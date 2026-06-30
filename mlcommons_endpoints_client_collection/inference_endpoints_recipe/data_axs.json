@@ -1,0 +1,15 @@
+{
+    "_producer_rules": [
+        [
+            [ "python_package", "package_name==inference-endpoints" ],
+            [ [ "get_kernel" ], [ "byname", "pip" ], [ "install" ] ],
+            {
+                "desired_python_version": "3.12",
+                "installable": [ "^", "execute", [[
+                    [ "byquery", "git_repo,collection,url=https://github.com/mlcommons/endpoints" ],
+                    [ "get_path" ]
+                ]] ]
+            }
+        ]
+    ]
+}

@@ -1,0 +1,87 @@
+{
+    "_parent_entries": [ [ "^", "byname", "entry_creator" ] ],
+    "_producer_rules": [
+        [ [ "openai_server", "load_balancer=nginx" ], [[ "get", "pipeline" ]] ]
+    ],
+
+    "load_balancer": "nginx",
+
+    "pipeline": [ "^^", "execute", [[
+        [ "touch", "node_list"],
+        [ ],
+        [ "touch", "server_container_id" ],
+        [ ],
+        [ "get", "stored_newborn_entry" ]
+    ]] ],
+
+    "nginx_host": "localhost",
+    "nginx_port": 18080,
+    "nginx_container_port": 18080,
+    "docker_network": "host",
+    "lb_docker_network": [ "^^", "get", "docker_network" ],
+
+    "nginx_lb_method": "least_conn",
+    "server_keepalive_connections": 1,
+
+    "node_list_query": [ "^^", "get_node_list_query" ],
+    "node_list_entry": [ "^^", "execute", [[
+        [ "get_kernel" ],
+        [ "byquery", [[ "^^", "get", "node_list_query" ]] ]
+    ]] ],
+    "node_list": [ "^^", "execute", [[
+        [ "get", "node_list_entry" ],
+        [ "get", "node_list" ]
+    ]] ],
+    "node_list_entry_name": [ "^^", "execute", [[
+        [ "get", "node_list_entry" ],
+        [ "get_name" ]
+    ]] ],
+    "server_started": [ "^^", "execute", [[
+        [ "get", "node_list_entry" ],
+        [ "get", "server_started" ]
+    ]] ],
+
+    "running_server": true,
+    "upstream_nginx_config_filename": "upstream.conf",
+    "upstream_nginx_conf_path": [ "^^", "get_upstream_nginx_conf_path" ],
+
+    "main_nginx_conf_name": "nginx.conf",
+    "main_nginx_conf_path": [ "^^", "get_path", [ "^^", "get", "main_nginx_conf_name" ] ],
+
+    "hash": [ "^^", "get_hash" ],
+    "host_entries_mapping": [ "^^", "substitute", "-v #{main_nginx_conf_path}#:/etc/nginx/#{main_nginx_conf_name}# -v /dev/null:/etc/nginx/conf.d/default.conf -v #{upstream_nginx_conf_path}#:/etc/nginx/conf.d/#{upstream_nginx_config_filename}# -v #{newborn_entry_path}#:/var/log/nginx" ],
+    "nginx_docker_image": "nginx",
+    "nginx_docker_image_tag": "latest",
+    "nginx_container_name": [ "^^", "substitute", "nginx_for_loadgen_#{hash}#" ],
+    "docker_tool": [ "^", "byquery", "shell_tool,can_docker" ],
+    "ulimit_n": 1000000,
+    "server_container_id": [ "^^", "execute", [[
+        [ "get", "docker_tool" ],
+        [ "run", [], {
+            "docker_image": [ "^^", "get", "nginx_docker_image" ],
+            "docker_image_tag": [ "^^", "get", "nginx_docker_image_tag" ],
+            "cmd_key": "run",
+            "capture_output": true,
+            "docker_options": [ "^^", "substitute", "-it -d --rm --name #{nginx_container_name}# --network #{lb_docker_network}# -p #{nginx_port}#:#{nginx_container_port}# --ulimit nofile=#{ulimit_n}#:#{ulimit_n}# #{host_entries_mapping}#" ],
+            "run_in_docker": ""
+        } ]
+    ]] ],
+
+    "newborn_name_template": "openai_server_nginx_#{hash}#",
+    "newborn_entry_param_names": [
+        "load_balancer",
+        "nginx_lb_method",
+        "max_keepalive_connections",
+        "node_list",
+        "node_list_entry_name",
+        "running_server",
+        "server_started",
+        "docker_network",
+        "lb_docker_network"
+    ],
+    "newborn_entry_param_mapping": {
+        "openai_host": "#{nginx_host}#",
+        "openai_port": "#{nginx_port}#",
+        "server_container_name": "#{nginx_container_name}#"
+    }
+}

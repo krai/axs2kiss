@@ -1,0 +1,12 @@
+report_dir: results/ 
+
+system_info:
+  system_name: xe9680_mi300x_x8_vllm
+  ssh_ids:
+   - ${USER}@localhost
+  accelerator_backend: rocm
+  exclude_current_system: false
+  skip_ssh_key_file: false
+
+  serving_framework: vllm
+  endpoint_url: https://localhost:18080

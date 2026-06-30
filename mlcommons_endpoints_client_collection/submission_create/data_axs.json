@@ -1,0 +1,26 @@
+{
+    "_parent_entries": [
+        [ "^", "byname", "python_in_shell" ]
+    ],
+
+    "desired_python_version": "3.12",
+    "python_deps": [
+        [ "^^", "python_sync_pip_package", [[ 
+            "python_package",
+            "package_name=endpoints-submission-cli",
+            ["desired_python_version", [ "^^", "get", "desired_python_version" ] ]
+        ]] ]
+    ],
+
+    "prism_api_key": "UNSET",
+
+    "runs": "",
+    "run_ids": [ "^^", "get_run_ids" ],
+    "division": "standardized",
+    "availability": "available",
+    "scenario": "cop",
+
+    "shell_cmd": [ "^^", "substitute",
+        "endpoints-submission-cli submissions create #{run_ids}# --division #{division}# --availability #{availability}# --scenario #{scenario}# --token #{prism_api_key}#"
+    ]
+}

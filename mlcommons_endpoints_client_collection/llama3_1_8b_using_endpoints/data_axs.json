@@ -1,0 +1,84 @@
+{
+    "_parent_entries": [
+        [ "^", "byname", "base_mlcommons_endpoints_recipe" ]
+    ],
+
+    "_producer_rules": [
+        [ [ "endpoints_output", "task=llama3_1_8b" ], [[ "get", "pipeline" ]] ]
+    ],
+
+    "task": "llama3_1_8b",
+    "inference_server": "vllm",
+
+    "model_family": "llama3_1",
+    "model_variant": "8b",
+    "model_query": [ "^^", "substitute", [[
+        "downloaded",
+        "hf_model",
+        [ "model_family", "#{model_family}#" ],
+        [ "variant", "#{model_variant}#" ],
+        [ "hf_token", "#{hf_token}#" ]
+    ]] ],
+    "model_name": "Llama-3_1-8B-Instruct",
+
+    "benchmark_name": "llama3_1_8b-benchmark",
+    "min_duration_ms": 600000,
+    "max_duration_ms": 14400000,
+    "num_workers": 4,
+    
+    "dataset_name": "cnn_dailymail::llama3_8b",
+    "n_samples": 13368,
+
+    "warmup_enabled": true,
+    "warmup_n_requests": [ "^^", "get", "n_samples" ],
+    "warmup_data_source": [ "^^", "get", "dataset_name" ],
+
+    "max_new_tokens": 128,
+
+    "datasets_config": [
+        {
+            "name": [ "^^", "get", "dataset_name" ],
+            "type": "performance",
+            "samples": [ "^^", "get", "n_samples" ],
+            "parser": {
+                "input": "prompt"
+            }
+        },
+        {
+            "name": [ "^^", "get", "dataset_name" ],
+            "type": "accuracy",
+            "samples": [ "^^", "get", "n_samples" ],
+            "parser": {
+                "input": "prompt"
+            },
+            "accuracy_config": {
+                "eval_method": "rouge",
+                "ground_truth": "highlights",
+                "extractor": "identity_extractor",
+                "num_repeats": 1
+            }
+        }
+    ],
+
+    "model_config": {
+        "name": [ "^^", "get", "model_path" ],
+        "temperature": 0.0,
+        "max_new_tokens": [ "^^", "get", "max_new_tokens" ],
+        "top_p": 1.0,
+        "streaming": "on"
+    },
+
+    "init_evaluation_path": [ "^^", "get_path", "init_evaluation.py" ],
+    "prepare": [ "^^", "execute", [[
+        [ "get_kernel" ],
+        [ "byname", "python_script" ],
+        [ "run", [], {
+                "python_deps": [
+                    [ "AS^IS", "^^", "python_sync_pip_package", "python_package,package_name=nltk" ]
+                ],
+                "abs_script_path": [ "^^", "get", "init_evaluation_path" ],
+                "desired_python_version": "3.12",
+                "capture_output": true
+            } ]
+    ]], {} ]
+}

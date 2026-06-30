@@ -1,0 +1,10 @@
+{
+    "report_file_name": "report.txt",
+    "report_file_path": [ "^^", "get_path", [ "^^", "get", "report_file_name" ] ],
+    
+    "extracted_result": [ "^^", "execute", [[
+        [ "plant", ["extracted_result", [ "^^", "extract_result" ]] ],
+        [ "save", [], { "completed": [ "^^", "get", "__completed" ] } ],
+        [ "get", "extracted_result" ]
+    ]] ]
+}

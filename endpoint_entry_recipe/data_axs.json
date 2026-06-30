@@ -1,0 +1,8 @@
+{
+    "inference_server": "UNSET",
+    "node_list": [],
+    "server_container_name": "UNSET",
+    "server_query": "UNSET",
+    "load_balancer": "UNSET",
+    "deactivated": [ "^^", "deactivate_endpoint" ]
+}

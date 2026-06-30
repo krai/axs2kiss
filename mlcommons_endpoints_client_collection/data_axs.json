@@ -1,0 +1,18 @@
+{
+    "_parent_entries": [
+        [ "^", "core_collection" ]
+    ],
+    "tags": [
+        "collection"
+    ],
+    "contained_entries": {
+        "inference_endpoints_recipe": "inference_endpoints_recipe",
+        "register_run": "register_run",
+        "submission_create": "submission_create",
+        "base_endpoints_experiment": "base_endpoints_experiment",
+        "base_mlcommons_endpoints_recipe": "base_mlcommons_endpoints_recipe",
+        "llama3_1_70b_using_endpoints": "llama3_1_70b_using_endpoints",
+        "gpt_oss-120b_using_endpoints": "gpt_oss-120b_using_endpoints",
+        "llama3_1_8b_using_endpoints": "llama3_1_8b_using_endpoints"
+    }
+}
