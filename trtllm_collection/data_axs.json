@@ -1,0 +1,11 @@
+{
+    "_parent_entries": [
+        [ "^", "core_collection" ]
+    ],
+    "tags": [
+        "collection"
+    ],
+    "contained_entries": {
+        "trtllm_server_parameters": "trtllm_server_parameters"
+    }
+}

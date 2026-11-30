@@ -1,0 +1,23 @@
+{
+    "cudagraph_mode":                   "UNSET",
+
+    "block_size":                       0,
+    "cuda_graph_sizes":                 0,
+    "gpu_memory_utilization":           0,
+    "max_cudagraph_capture_size":       0,
+    "max_model_len":                    0,
+    "max_num_batched_tokens":           0,
+    "max_num_seqs":                     0,
+    "max_seq_len_to_capture":           0,
+    "num_gpu_blocks_override":          0,
+    "num_scheduler_steps":              0,
+    "sd_ngram_num_speculative_tokens":  0,
+    "sd_ngram_prompt_lookup_max":       0,
+    "swap_space":                       0,
+    
+    "async_scheduling":                 false,
+    "disable_log_requests":             false,
+    "disable_custom_all_reduce":        false,
+    "enforce_eager":                    false,
+    "use_kv_cache_dtype":               false
+}

@@ -1,0 +1,16 @@
+{
+    "_parent_entries": [
+        [ "^", "core_collection" ]
+    ],
+    "tags": [
+        "collection"
+    ],
+    "contained_entries": {
+        "vllm_server": "vllm_server",
+        "vllm_server_parameters": "vllm_server_parameters",
+        "host_process_server_entry": "host_process_server_entry",
+        "host_process_endpoint_recipe": "host_process_endpoint_recipe",
+        "host_process_endpoint_entry": "host_process_endpoint_entry",
+        "vllm_qwen3_6_35b_a3b_trn_host_server": "vllm_qwen3_6_35b_a3b_trn_host_server"
+    }
+}

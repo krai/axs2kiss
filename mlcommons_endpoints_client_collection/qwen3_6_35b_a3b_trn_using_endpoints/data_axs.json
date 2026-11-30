@@ -1,0 +1,181 @@
+{
+    "_parent_entries": [
+        [ "^", "byname", "base_mlcommons_endpoints_recipe" ]
+    ],
+
+    "_producer_rules": [
+        [ [ "endpoints_output", "task=qwen3_6_35b_a3b", "backend=trn" ], [[ "get", "pipeline" ]] ]
+    ],
+
+    "task": "qwen3_6_35b_a3b",
+    "inference_server": "vllm",
+    "backend": "trn",
+    "load_balancer": "UNSET",
+    "model_query": "downloaded,hf_model_snapshot,model_name=qwen3.6-35b-a3b",
+
+    "submission_model": "Qwen/Qwen3.6-35B-A3B",
+    "served_model_name": [ "^^", "get", "submission_model" ],
+    "benchmark_name": "qwen-agentic-benchmark",
+
+    "dataset_query": "downloaded,dataset_name=mlperf-agentic-inference",
+    "dataset_entry": [ "^", "byquery",
+        [[ "^^", "get", "dataset_query" ]],
+        {},
+        [ "dataset_query" ]
+    ],
+    "perf_dataset_dir": [ "^^", "execute", [[
+        [ "get", "dataset_entry" ],
+        [ "get_path" ]
+    ]] ],
+    "perf_dataset_path": [ "^^", "substitute", "#{perf_dataset_dir}#/mlperf_agentic_inference_dataset.jsonl" ],
+    "perf_dataset_name": "agentic_coding",
+    "perf_dataset_size": 613,
+    "num_trajectories_to_issue": [ "^^", "get_n_samples_to_issue" ],
+    "n_samples_to_issue": null,
+    "stop_issuing_on_first_user_complete": false,
+    "turn_timeout_s": 14400.0,
+    "max_duration_ms": 129600000,
+
+    "tokenizer_query": "downloaded,client_tokenizer,model_name=qwen3.6-35b-a3b",
+    "tokenizer_entry": [ "^", "byquery",
+        [[ "^^", "get", "tokenizer_query" ]],
+        {},
+        [ "tokenizer_query" ]
+    ],
+    "tokenizer_path": [ "^^", "execute", [[
+        [ "get", "tokenizer_entry" ],
+        [ "get_path" ]
+    ]] ],
+
+    "dataset_sha256sums": [ "^", "execute", [[
+        [ "byname", "agentic_inference_dataset_recipe" ],
+        [ "get", "sha256sums" ]
+    ]] ],
+    "tokenizer_sha256sums": [ "^", "execute", [[
+        [ "byname", "qwen3_6_35b_a3b_client_tokenizer_recipe" ],
+        [ "get", "sha256sums" ]
+    ]] ],
+    "prepare": [ "^^", "check_sha256sums", [[
+        [ [ "^^", "get", "perf_dataset_dir" ], [ "^^", "get", "dataset_sha256sums" ] ],
+        [ [ "^^", "get", "tokenizer_path" ],   [ "^^", "get", "tokenizer_sha256sums" ] ]
+    ]] ],
+
+    "model_config": {
+        "name": [ "^^", "get", "served_model_name" ],
+        "tokenizer_name": [ "^^", "get", "tokenizer_path" ],
+        "temperature": 1.0,
+        "top_k": 20,
+        "top_p": 0.95,
+        "repetition_penalty": 1.0,
+        "presence_penalty": 1.5,
+        "max_new_tokens": 8192,
+        "streaming": "on",
+        "chat_template_kwargs": {
+            "preserve_thinking": true
+        }
+    },
+
+    "performance_dataset_config": {
+        "name": [ "^^", "get", "perf_dataset_name" ],
+        "type": "performance",
+        "path": [ "^^", "get", "perf_dataset_path" ],
+        "accuracy_config": {
+            "eval_method": "agentic_inference_inline"
+        },
+        "agentic_inference": {
+            "turn_timeout_s": [ "^^", "get", "turn_timeout_s" ],
+            "enable_salt": true,
+            "inject_tool_delay": true,
+            "num_trajectories_to_issue": [ "^^", "get", "num_trajectories_to_issue" ],
+            "stop_issuing_on_first_user_complete": [ "^^", "get", "stop_issuing_on_first_user_complete" ]
+        }
+    },
+
+    "start_swebench_service": true,
+    "swebench_service_query": "swebench_service,running+",
+    "swebench_service_entry": [ "^", "byquery", [[ "^^", "get", "swebench_service_query" ]], {}, [ "swebench_service_query" ] ],
+    "swebench_service_url": [ "^^", "get_swebench_service_url" ],
+    "services_stopped": [ "^^", "stop_swebench_service" ],
+    "swebench_num_instances": 200,
+    "swebench_workers": 10,
+    "swebench_max_eval_workers": 10,
+    "accuracy_datasets_config": [
+        {
+            "name": "swe_bench",
+            "type": "accuracy",
+            "accuracy_config": {
+                "eval_method": "swe_bench_scorer",
+                "num_repeats": 1,
+                "extras": {
+                    "swebench_service_url": [ "^^", "get", "swebench_service_url" ],
+                    "swebench_service_auth_token": "${SWEBENCH_SERVICE_AUTH_TOKEN:-}",
+                    "num_instances": [ "^^", "get", "swebench_num_instances" ],
+                    "workers": [ "^^", "get", "swebench_workers" ],
+                    "max_eval_workers": [ "^^", "get", "swebench_max_eval_workers" ],
+                    "swebench_template": "qwen_tools"
+                }
+            }
+        }
+    ],
+    "passthrough_env_keys": [ "SWEBENCH_SERVICE_AUTH_TOKEN" ],
+    "benchmark_mode": [ "^^", "case", [ [ "^^", "get", "with_accuracy" ],
+        true, "both",
+        false, "perf"
+    ] ],
+
+    "load_pattern_type": "agentic_inference",
+    "stream_all_chunks": null,
+    "warmup_connections": 0,
+    "max_idle_time": 0.5,
+    "steady_state_enabled": null,
+    "long_min_duration_ms": 2400000,
+
+    "server_runtime": "host",
+    "server_venv": "UNSET",
+    "vllm_neuron_src_path": "UNSET",
+    "neuron_cache_dir": "UNSET",
+    "vllm_cache_root": "UNSET",
+    "stop_grace_s": "UNSET",
+    "device_glob": "UNSET",
+    "endpoint_query_extra_params": [ "^^", "get_trn_endpoint_query_extra_params" ],
+
+    "tp": 4,
+    "dp": 1,
+    "num_gpus": 1,
+    "dtype": "auto",
+    "max_model_len": 262144,
+    "max_num_batched_tokens": 1024,
+    "max_num_seqs": 4,
+    "gpu_memory_utilization": 0.90,
+    "block_size": 128,
+    "num_gpu_blocks_override": 0,
+    "kv_cache_dtype": "fp8",
+    "prefix_caching": true,
+    "seqs_buckets": [ 1, 2, 4 ],
+    "decode_ctx_buckets": [ 16384, 65536, 131072 ],
+    "decode_interleave": 1,
+    "language_model_only": false,
+    "fp8_experts": 1,
+    "moe_unfused_decode": 0,
+    "fp8_fused_decode": 1,
+    "kv_cap_fraction": 0.27,
+    "sched_cache_aware": "P5-600-3",
+    "wait_for_server_timeout_s": 3600,
+
+    "elect_offline": false,
+    "point_info_common": {
+        "dataset": [ "^^", "get", "perf_dataset_name" ],
+        "model_name": "qwen3_6-35b-a3b",
+        "link_to_model": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B/tree/995ad96eacd98c81ed38be0c5b274b04031597b0",
+        "dataset_name": "MLPerf Agentic Inference",
+        "dataset_link": "https://endpoints.mlcommons-storage.org/index.html#mlperf-agentic-inference",
+        "checkpoint": {
+            "repository": "Qwen/Qwen3.6-35B-A3B",
+            "revision": "995ad96eacd98c81ed38be0c5b274b04031597b0"
+        }
+    },
+    "point_info_server": [ "^^", "get_trn_point_info_server" ],
+    "point_info": [ "^^", "merge_point_info" ],
+
+    "notes": "MLPerf Endpoints agentic benchmark for Qwen3.6-35B-A3B (endpoints commit 8b6069c, examples/10_Agentic_Inference/qwen_agentic_benchmark.yaml) with the server on one Trainium2 device: vllm_collection/vllm_qwen3_6_35b_a3b_trn_host_server as a host process. The server defaults are the configuration of KRAI's v1.0 submission: FP8 routed experts with the fused FP8 decode, FP8 KV cache (block size 128), KV budget cap fraction 0.27, TP 4, max-model-len 262,144, 4 running sequences, prefix caching on, and the cache-aware waiting-queue order P5-600-3. Site values with no default: server_venv (a venv that loads vllm-neuron from krai/vllm-neuron krai_qwen3_6_35b_a3b_trn2, with the queue overlay) and neuron_cache_dir; pass model_path, tokenizer_path and the dataset paths where the files already are. max_duration_ms defaults to 129,600,000 (36 h), long enough for the whole pass at every concurrency. point_info describes the server from the settings of the run. See README.md."
+}

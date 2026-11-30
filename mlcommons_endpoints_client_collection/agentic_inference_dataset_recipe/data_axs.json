@@ -1,0 +1,16 @@
+{
+    "_producer_rules": [
+        [ [ "downloaded", "dataset_name=mlperf-agentic-inference" ], [["get_kernel"],["byname","downloader"],["download"]], {
+            "downloading_tool_query": "shell_tool,can_download_url,tool_name=mlc_r2_downloader",
+            "url": "https://endpoints.mlcommons-storage.org/metadata/mlperf_agentic_inference_dataset.uri",
+            "newborn_entry_name": "downloaded_mlperf_agentic_inference_dataset",
+            "file_path": [ "mlperf_agentic_inference_dataset" ]
+        } ]
+    ],
+
+    "dataset_file_name": "mlperf_agentic_inference_dataset.jsonl",
+    "sha256sums": {
+        "mlperf_agentic_inference_dataset.jsonl": "1beb24c882122df96571cf11b390acbea388944038bc55c78b891475459014ae"
+    },
+    "trajectories": 613
+}

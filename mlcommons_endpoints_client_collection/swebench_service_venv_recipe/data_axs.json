@@ -1,0 +1,21 @@
+{
+    "_parent_entries": [
+        [ "^", "byname", "swebench_service" ],
+        [ "^", "byname", "entry_creator" ]
+    ],
+
+    "_producer_rules": [
+        [ [ "swebench_service_venv" ], [[ "get", "venv_pipeline" ]] ]
+    ],
+
+    "newborn_name_template": "swebench_service_venv_#{endpoints_commit}#",
+    "newborn_parent_names": [],
+    "newborn_entry_param_names": [ "endpoints_commit" ],
+
+    "venv_made": [ "^^", "make_venv" ],
+    "venv_pipeline": [ "^^", "execute", [[
+        [ "get", "venv_made" ],
+        [ ],
+        [ "get", "stored_newborn_entry" ]
+    ]] ]
+}

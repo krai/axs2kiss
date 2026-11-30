@@ -1,0 +1,15 @@
+{
+    "_producer_rules": [
+        [ [ "downloaded", "hf_model_snapshot", "model_name=qwen3.6-35b-a3b" ], [["get_kernel"],["byname","downloader"],["download"]], {
+            "downloading_tool_query": "shell_tool,can_download_url_from_huggingface",
+            "url": "Qwen/Qwen3.6-35B-A3B",
+            "newborn_entry_name": "downloaded_qwen3.6-35b-a3b_995ad96",
+            "file_path": "model",
+            "downloading_tool_params": {
+                "shell_cmd_with_subs": "\"#{tool_path}#\" download \"#{url}#\" --revision 995ad96eacd98c81ed38be0c5b274b04031597b0 --local-dir \"#{target_path}#\""
+            }
+        } ]
+    ],
+
+    "revision_note": "995ad96e is the approved BF16 checkpoint of Qwen/Qwen3.6-35B-A3B (examples/10_Agentic_Inference). About 70 GB. A site that already holds it passes model_path instead."
+}

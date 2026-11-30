@@ -1,0 +1,35 @@
+{
+    "_parent_entries": [
+        [ "^", "byname", "python_in_shell" ]
+    ],
+
+    "submission_cli_version": [ "^", "execute", [[ [ "byname", "base_mlcommons_endpoints_recipe" ], [ "get", "submission_cli_version" ] ]] ],
+
+    "desired_python_version": "3.12",
+    "python_deps": [
+        [ "^^", "python_sync_pip_package", [[ 
+            "python_package",
+            "package_name=endpoints-submission-cli",
+            ["package_version", [ "^^", "get", "submission_cli_version" ] ],
+            ["desired_python_version", [ "^^", "get", "desired_python_version" ] ]
+        ]] ]
+    ],
+
+    "prism_api_key": "UNSET",
+    "entry_name": "UNSET",
+    "entry": [ "^", "byname",
+        [[ "^^", "get", "entry_name" ]],
+        {},
+        [ "entry_name" ]
+    ],
+    "entry_path": [ "^^", "execute", [[
+        [ "get", "entry" ],
+        [ "get_path" ]
+    ]] ],
+
+    "dry_run": false,
+    "shell_cmd": [ "^^", "case", [ [ "^^", "get", "dry_run" ],
+        true,  [ "^^", "substitute", "endpoints-submission-cli runs create --dry-run --path #{entry_path}#" ],
+        false, [ "^^", "substitute", "endpoints-submission-cli runs create --token #{prism_api_key}# --path #{entry_path}#" ]
+    ] ]
+}

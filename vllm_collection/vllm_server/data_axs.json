@@ -1,0 +1,76 @@
+{
+    "_parent_entries": [
+        [ "^", "byname", "base_inference_server_recipe" ],
+        [ "^", "byname", "vllm_server_parameters" ]
+    ],
+    "_producer_rules": [
+        [ [ "openai_server", "inference_server=vllm", "load_balancer=default" ], [[ "get", "pipeline" ]] ]
+    ],
+
+    "inference_server": "vllm",
+
+    "server_docker_image": [ "^^", "case", [ [ "^^", "get", "backend" ],
+        "cuda", "vllm/vllm-openai",
+        "rocm", "rocm/vllm",
+        "trn", "public.ecr.aws/neuron/pytorch-inference-vllm-neuronx"
+    ]],
+    
+    "server_docker_image_tag": [ "^^", "case", [ [ "^^", "get", "backend" ],
+        "cuda", "v0.22.1",
+        "rocm", "rocm7.13.0_gfx94X-dcgpu_ubuntu24.04_py3.13_pytorch_2.10.0_vllm_0.19.1",
+        "trn", "0.16.0-neuronx-py312-sdk2.29.0-ubuntu24.04"
+    ]],
+
+    "docker_args_inference_server_specific": [ "^^", "substitute", 
+        "--group-add video --security-opt seccomp=unconfined --security-opt apparmor=unconfined --cap-add=SYS_PTRACE #{store_logs_in_docker_args}#"
+    ],
+
+    "server_command": [ "^^", "case", [ [ "^^", "get", "backend" ],
+        "cuda", "",
+        "rocm", "python3 -m vllm.entrypoints.openai.api_server",
+        "trn", "vllm serve"
+    ]],
+
+    "server_flags": {
+        "no-enable-prefix-caching":     true,
+        "trust-remote-code":            true,
+        "trust-request-chat-template":  true
+    },
+
+    "server_params": {
+        "model":                    [ "^^", "get", "model_path" ],
+        "tensor-parallel-size":     [ "^^", "get", "tp" ],
+        "pipeline-parallel-size":   [ "^^", "get", "pp" ],
+        "data-parallel-size":       [ "^^", "get_effective_dp" ],
+        "dtype":                    [ "^^", "get", "dtype" ]
+    },
+
+    "extra_server_params": [ "^^", "get_extra_server_params" ],
+
+    "port_in_docker_args": true,
+    "port_in_model_args": true,
+
+    "chat_template": false,
+    "chat_template_path": [ "^^", "get_path" ],
+    "chat_template_path_in_container": "/chat_template_path/mlperf_chat_template.jinja",
+    "chat_template_in_mapping": [ "^^", "case", [ [ "^^", "get", "chat_template" ],
+        true, [ "^^", "substitute", "-v #{chat_template_path}#:/chat_template_path" ],
+        false, ""
+    ]],
+
+    "store_logs_on_host": false,
+    "logging_config_path": [ "^^", "get_path" ],
+    "store_logs_in_mapping": [ "^^", "case", [ [ "^^", "get", "store_logs_on_host" ],
+        true, [ "^^", "substitute", "-v #{logging_config_path}#:/logging_config_path" ],
+        false, ""
+    ]],
+    "store_logs_in_docker_args": [ "^^", "case", [ [ "^^", "get", "store_logs_on_host" ],
+        true, [ "^^", "substitute", "--env VLLM_LOGGING_CONFIG_PATH=/logging_config_path/logging_config.json" ],
+        false, ""
+    ]],
+
+    "model_mount_dir": [ "^^", "get_model_mount_dir" ],
+    "host_entries_mapping": [ "^^", "substitute",
+        "-v #{model_mount_dir}#:#{model_mount_dir}# #{chat_template_in_mapping}# #{store_logs_in_mapping}#"
+    ]
+}

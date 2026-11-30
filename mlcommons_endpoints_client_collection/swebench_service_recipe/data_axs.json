@@ -1,0 +1,23 @@
+{
+    "_parent_entries": [
+        [ "^", "byname", "swebench_service" ],
+        [ "^", "byname", "entry_creator" ]
+    ],
+
+    "_producer_rules": [
+        [ [ "swebench_service" ], [[ "get", "service_pipeline" ]] ]
+    ],
+
+    "newborn_name_template": "swebench_service_#{port}#",
+    "newborn_parent_names": [ "swebench_service" ],
+    "newborn_entry_param_names": [ "host", "port", "running" ],
+
+    "running": true,
+
+    "service_pipeline": [ "^^", "execute", [[
+        [ "get", "venv_python" ],
+        [ ],
+        [ "get", "stored_newborn_entry" ],
+        [ "start_service" ]
+    ]] ]
+}

@@ -1,0 +1,106 @@
+{
+    "_parent_entries": [
+        [ "^", "byname", "vllm_server_parameters" ],
+        [ "^", "byname", "sglang_server_parameters" ],
+        [ "^", "byname", "trtllm_server_parameters" ]
+    ],
+
+    "backend":          "UNSET",
+    "inference_server": "UNSET",
+    "load_balancer":    "UNSET",
+
+    "num_gpus": [ "^^", "get_num_gpus" ],
+    "tp": 1,
+    "pp": 1,
+    "dp": 1,
+    "dtype": "auto",
+    "quantization": "None",
+
+    "nim_model_profile":            "tensorrt_llm-h200-fp8-tp1-pp1-throughput",
+
+    "chat_template": false,
+    "chat_template_block": [ "^^", "get_boolean_flag_block", [], {
+        "name": "chat_template",
+        "value": [ "^^", "get", "chat_template" ]
+    } ],
+
+    "docker_network": "host",
+    "lb_docker_network": [ "^^", "get", "docker_network" ],
+
+    "node_hosts": [ "localhost" ],
+    "node_hosts_block": [ "^^", "get_node_hosts_block" ],
+    "nginx_lb_method": "least_conn",
+    
+    "server_keepalive_connections": 1,
+    "wait_for_server_timeout_s": 600,
+
+    "server_docker_image": "UNSET",
+    "server_docker_image_tag": "UNSET",
+    "server_docker_tarfile": "UNSET",
+
+    "hash_block": [ "^^", "get_hash_block" ],
+
+    "start_server": true,
+    "start_server_flag": [ "^^", "case", [ [ "^^", "get", "start_server" ],
+        true, "start_server+",
+        false, "start_server-"
+        ]
+    ],
+
+    "endpoint_query_common_params": [ "^^", "substitute", [[
+        "endpoint",
+        "openai",
+        [ "inference_server", "#{inference_server}#" ],
+        [ "desired_load_balancer", "#{load_balancer}#" ],
+        [ "backend", "#{backend}#" ],
+        [ "model_path", "#{model_path}#" ],
+        [ "tp", "#{tp}#" ],
+        [ "pp", "#{pp}#" ],
+        [ "dp", "#{dp}#" ],
+        [ "quantization", "#{quantization}#" ],
+        [ "dtype", "#{dtype}#" ],
+        [ "num_gpus", "#{num_gpus}#" ],
+        [ "nginx_lb_method", "#{nginx_lb_method}#" ],
+        [ "server_keepalive_connections", "#{server_keepalive_connections}#" ],
+        [ "iteration", "#{iteration}#" ],
+        [ "server_docker_image", "#{server_docker_image}#" ],
+        [ "server_docker_image_tag", "#{server_docker_image_tag}#" ],
+        [ "server_docker_tarfile", "#{server_docker_tarfile}#" ],
+        [ "wait_for_server_timeout_s", "#{wait_for_server_timeout_s}#" ],
+        "#{node_hosts_block}#",
+        "#{start_server_flag}#",
+        "#{hash_block}#",
+        "running+"
+    ]] ],
+
+    "endpoint_query_vllm_params": [ "^^", "get_params", [], {
+        "base_params_entry_name": "vllm_server_parameters",
+        "additional_params": [ "^^", "get", "chat_template_block" ]
+    } ],
+    
+    "endpoint_query_sglang_params": [ "^^", "get_params", [], {
+        "base_params_entry_name": "sglang_server_parameters",
+        "additional_params": ""
+    } ],
+    
+    "endpoint_query_nim_params": [ "^^", "substitute", "nim_model_profile=#{nim_model_profile}#" ],
+    
+    "endpoint_query_trtllm_params": [ "^^", "get_params", [], {
+        "base_params_entry_name": "trtllm_server_parameters",
+        "additional_params": ""
+    } ],
+    
+    "endpoint_query_aviator_params": [ "^^", "substitute", "batch_size=#{batch_size}#" ],
+    
+    "endpoint_query_inference_server_params": [ "^^", "get", [ "^^", "substitute", "endpoint_query_#{inference_server}#_params" ] ] ,
+
+    "endpoint_query_extra_params": "",
+    "endpoint_query":       [ "^^", "get_endpoint_query" ],
+    "endpoint_entry_name":  [ "^^", "get_endpoint_parameter", [], { "parameter_name": "name" } ],
+    "server_started":       [ "^^", "get_endpoint_parameter", [], { "parameter_name": "server_started" } ],
+    "server_host":          [ "^^", "get_endpoint_parameter", [], { "parameter_name": "server_host" } ],
+    "server_port":          [ "^^", "get_endpoint_parameter", [], { "parameter_name": "server_port" } ],
+    "server_api_key":       "UNSET",
+
+    "server_url": [ "^^", "substitute", "#{server_host}#:#{server_port}#" ]
+}

@@ -1,0 +1,5 @@
+{
+    "_parent_entries": [ [ "^", "byname", "endpoint_entry_recipe" ] ],
+
+    "deactivated": [ "^^", "deactivate_host_endpoint" ]
+}

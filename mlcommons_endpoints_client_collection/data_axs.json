@@ -1,0 +1,21 @@
+{
+    "_parent_entries": [
+        [ "^", "core_collection" ]
+    ],
+    "tags": [
+        "collection"
+    ],
+    "contained_entries": {
+        "register_run": "register_run",
+        "submission_create": "submission_create",
+        "base_endpoints_experiment": "base_endpoints_experiment",
+        "base_mlcommons_endpoints_recipe": "base_mlcommons_endpoints_recipe",
+        "agentic_inference_dataset_recipe": "agentic_inference_dataset_recipe",
+        "swebench_service": "swebench_service",
+        "swebench_service_recipe": "swebench_service_recipe",
+        "swebench_service_venv_recipe": "swebench_service_venv_recipe",
+        "qwen3_6_35b_a3b_model_recipe": "qwen3_6_35b_a3b_model_recipe",
+        "qwen3_6_35b_a3b_client_tokenizer_recipe": "qwen3_6_35b_a3b_client_tokenizer_recipe",
+        "qwen3_6_35b_a3b_trn_using_endpoints": "qwen3_6_35b_a3b_trn_using_endpoints"
+    }
+}

@@ -1,0 +1,10 @@
+{
+    "stop_grace_s": 120,
+    "device_glob": "/dev/neuron*",
+    "server_path_extra": [],
+
+    "live_server_url": [ "^^", "check_live_server" ],
+    "stopped": [ "^^", "stop_server" ],
+
+    "notes": "Parent of servers that run as host process groups instead of Docker containers (see code_axs.py). A started server entry answers `get live_server_url` (host:port, after checking the process and GET wait_for_server_path) and `get stopped` (SIGTERM to the process group and to every process of its session and descendants, SIGKILL after stop_grace_s, then a check that none is left and none holds device_glob; the report is in the entry, stop_report.json). The recipe side, start_host_server, is the counterpart of base_inference_server_recipe's get_node_list for one server on this host; the server log is <server entry>/node_<host>_<port>/server.log and the exact argv and environment overlay are in launch.json next to it. server_path_extra (default []): folders put on the server's PATH right after <server_venv>/bin, before the caller's PATH."
+}

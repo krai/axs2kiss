@@ -1,0 +1,48 @@
+{
+    "_parent_entries": [ [ "^", "byname", "entry_creator" ] ],
+
+    "_producer_rules": [
+        [ [ "endpoint", "openai" ], [[ "get", "pipeline" ]] ]
+    ],
+
+    "pipeline": [ "^^", "execute", [[
+        [ "get", "stored_newborn_entry" ]
+    ]] ],
+
+    "inference_server": "UNSET",
+    "model_name": "UNSET",
+
+    "model_validated": [ "^^", "validate_model" ],
+
+    "endpoint_available": [ "^^", "is_endpoint_available" ],
+
+    "start_server": true,
+    "server_query": [ "^^", "get_server_query" ],
+
+    "server_host":              [ "^^", "maybe_get_from_server_entry", [], { "parameter_name": "openai_host" } ],
+    "server_port":              [ "^^", "maybe_get_from_server_entry", [], { "parameter_name": "openai_port" } ],
+    "node_list":                [ "^^", "maybe_get_from_server_entry", [], { "parameter_name": "node_list" } ],
+    "server_container_name":    [ "^^", "maybe_get_from_server_entry", [], { "parameter_name": "server_container_name" } ],
+    "server_started":           [ "^^", "maybe_get_from_server_entry", [], { "parameter_name": "server_started" } ],
+
+    "dp": 1,
+    "desired_load_balancer": "UNSET",
+    "load_balancer": [ "^^", "get_load_balancer"],
+
+    "running": true,
+
+    "newborn_name_template": "openai_endpoint",
+    "newborn_parent_names": [ "endpoint_entry_recipe" ],
+    "newborn_entry_param_names": [
+        "model_validated",
+        "endpoint_available",
+        "server_host",
+        "server_port",
+        "server_query",
+        "load_balancer",
+        "node_list",
+        "server_container_name",
+        "server_started",
+        "running"
+    ]
+}

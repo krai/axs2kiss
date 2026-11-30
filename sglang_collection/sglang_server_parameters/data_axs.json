@@ -1,0 +1,23 @@
+{
+    "attention_backend":                "UNSET",
+    "schedule_policy":                  "UNSET",
+
+    "chunked_prefill_size":             0,
+    "cuda_graph_bs":                    0,
+    "cuda_graph_max_bs":                0,
+    "max_prefill_tokens":               0,
+    "max_running_requests":             0,
+    "max_total_tokens":                 0,
+    "mem_fraction_static":              0,
+    "schedule_conservativeness":        0,
+    "stream_interval":                  0,
+    "torch_compile_max_bs":             0,
+
+    "disable_chunked_prefix_cache":     false,
+    "enable_dp_attention":              false,
+    "enable_dp_lm_head":                false,
+    "enable_metrics":                   false,
+    "enable_mixed_chunk":               false,
+    "enable_torch_compile":             false,
+    "flashinfer_mla_disable_ragged":    false
+}

@@ -1,0 +1,10 @@
+{
+    "_parent_entries": [ [ "^", "byname", "base_endpoint_recipe" ] ],
+    "_producer_rules": [
+        [ [ "endpoint", "openai", "server_runtime=host" ], [[ "get", "pipeline" ]] ]
+    ],
+
+    "newborn_parent_names": [ "host_process_endpoint_entry" ],
+
+    "notes": "The endpoint of a server that runs as a host process (server_runtime=host in the query, see host_process_server_entry). Same as base_endpoint_recipe, except that the endpoint entry is stopped by the server entry's `stopped` (process group) instead of `docker stop`."
+}
